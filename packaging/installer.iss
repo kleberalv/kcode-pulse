@@ -1,8 +1,8 @@
-; Instalador do KCode Pulse (Inno Setup 6).  iscc packaging\installer.iss
+﻿; Instalador do KCode Pulse (Inno Setup 6).  iscc packaging\installer.iss
 ; Instala para o usuário (sem administrador) em %LOCALAPPDATA%\Programs\KCode Pulse.
 
 #ifndef AppVersion
-  #define AppVersion "0.6.1"
+  #define AppVersion "0.6.2"
 #endif
 
 [Setup]
@@ -58,3 +58,85 @@ Filename: "{app}\KCode Pulse.exe"; Parameters: "--nao-iniciar-com-windows"; Flag
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\KCodePulse\webview"
+
+[Code]
+{ O KCode Pulse costuma estar aberto como administrador. Um instalador normal não consegue fechá-lo (o Windows
+  não deixa um processo comum fechar um de administrador), e a troca dos arquivos falhava com "Acesso negado".
+  Por isso o instalador pede para o próprio app fechar, pelo mesmo evento que uma cópia nova usa
+  ("Local\KCodePulse.Quit", criado com permissão para qualquer usuário sinalizar), e espera o mutex sumir. }
+
+const
+  EVENT_MODIFY_STATE = $0002;
+  SYNCHRONIZE = $00100000;
+  ERROR_ACCESS_DENIED = 5;
+  APP_MUTEX = 'Local\KCodePulse';
+  APP_QUIT_EVENT = 'Local\KCodePulse.Quit';
+
+function OpenEvent(dwDesiredAccess: DWORD; bInheritHandle: BOOL; lpName: String): THandle;
+  external 'OpenEventW@kernel32.dll stdcall';
+function SetEvent(hEvent: THandle): BOOL;
+  external 'SetEvent@kernel32.dll stdcall';
+function OpenMutex(dwDesiredAccess: DWORD; bInheritHandle: BOOL; lpName: String): THandle;
+  external 'OpenMutexW@kernel32.dll stdcall';
+function CloseHandle(hObject: THandle): BOOL;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+function KCodePulseRunning: Boolean;
+var
+  H: THandle;
+begin
+  H := OpenMutex(SYNCHRONIZE, False, APP_MUTEX);
+  if H <> 0 then
+  begin
+    CloseHandle(H);
+    Result := True;
+  end
+  else
+    Result := DLLGetLastError = ERROR_ACCESS_DENIED; { existe, mas sem acesso: também está aberto }
+end;
+
+{ Pede para o app fechar e espera até 15 s. Devolve True se ele fechou (ou já estava fechado). }
+function CloseKCodePulse: Boolean;
+var
+  H: THandle;
+  I: Integer;
+begin
+  Result := True;
+  if not KCodePulseRunning then
+    Exit;
+  Log('KCode Pulse aberto: pedindo para fechar');
+  H := OpenEvent(EVENT_MODIFY_STATE, False, APP_QUIT_EVENT);
+  if H <> 0 then
+  begin
+    SetEvent(H);
+    CloseHandle(H);
+  end;
+  for I := 1 to 60 do
+  begin
+    if not KCodePulseRunning then
+      Break;
+    Sleep(250);
+  end;
+  Result := not KCodePulseRunning;
+  if Result then
+    Sleep(1500); { o mutex some um pouco antes do processo terminar de soltar os arquivos }
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  if not CloseKCodePulse then
+    Result := 'O KCode Pulse ainda está aberto. Feche-o (botão direito no ícone perto do relógio → Sair) ' +
+      'e clique em Voltar e depois em Instalar.';
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  Result := True;
+  if not CloseKCodePulse then
+  begin
+    MsgBox('O KCode Pulse ainda está aberto. Feche-o (botão direito no ícone perto do relógio → Sair) e ' +
+      'rode a desinstalação de novo.', mbError, MB_OK);
+    Result := False;
+  end;
+end;
