@@ -2,7 +2,7 @@
 ; Instala para o usuário (sem administrador) em %LOCALAPPDATA%\Programs\KCode Pulse.
 
 #ifndef AppVersion
-  #define AppVersion "0.6.0"
+  #define AppVersion "0.6.1"
 #endif
 
 [Setup]
@@ -13,6 +13,8 @@ AppPublisher=KCode
 DefaultDirName={localappdata}\Programs\KCode Pulse
 DefaultGroupName=KCode Pulse
 DisableProgramGroupPage=yes
+; a pasta é sempre a mesma (por usuário, sem administrador): não pergunta onde instalar
+DisableDirPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
 OutputBaseFilename=KCodePulse-{#AppVersion}-setup

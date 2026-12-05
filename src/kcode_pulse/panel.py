@@ -16,6 +16,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from . import APP_NAME, __version__, startup
+from .arquivos import open_path
 from .brand import LOGO_SVG
 from .drivers import PawnIOInstaller
 from .ghub import DeviceRegistry
@@ -269,10 +270,10 @@ class Api:
         return self.state()
 
     def open_log(self) -> None:
-        _open(data_dir() / "kcode-pulse.log")
+        open_path(data_dir() / "kcode-pulse.log")
 
     def open_config(self) -> None:
-        _open(config_dir() / "config.json")
+        open_path(config_dir() / "config.json")
 
     def open_url(self, url: str) -> None:
         if str(url).startswith("https://"):
@@ -286,16 +287,6 @@ def _hotkey_choices() -> tuple[str, ...]:
     from .hotkey import CHOICES
 
     return CHOICES
-
-
-def _open(path: Path) -> None:
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if not path.exists():
-            path.touch()
-        os.startfile(str(path))  # noqa: S606
-    except Exception:
-        log.exception("não abriu %s", path)
 
 
 def work_area_logical() -> tuple[int, int] | None:
