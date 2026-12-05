@@ -313,9 +313,9 @@ def main(argv: list[str] | None = None) -> int:
         if panel is not None:
             panel.quit()
 
-    def open_panel() -> None:
+    def open_panel(tab: str | None = None) -> None:
         if panel is not None:
-            panel.show()
+            panel.show(tab)
 
     try:
         import webview  # noqa: F401 — só para saber se a janela está disponível
@@ -325,13 +325,24 @@ def main(argv: list[str] | None = None) -> int:
         log.warning("janela indisponível (pywebview): %s", exc)
         has_window = False
 
+    from .apple import AppleScanner
     from .bluetooth import BluetoothSource
 
-    bluetooth = BluetoothSource(registry)
+    bluetooth = BluetoothSource(registry, apple=AppleScanner())
     bluetooth.enabled = settings.sources.get("bluetooth", True)
     client.enabled = settings.sources.get("ghub", True)
     if not client.enabled:
         client.set_enabled(False)
+
+    def bluetooth_status(total: int) -> str:
+        text = f"{total} aparelho(s)"
+        apple = bluetooth.apple
+        if apple is not None and apple.wanted:
+            if not apple.available:
+                text += " · AirPods: Bluetooth LE indisponível"
+            elif apple.reading() is None:
+                text += " · AirPods: esperando o anúncio (abra o estojo perto do PC)"
+        return text
 
     def sources_info() -> list[dict]:
         devs = registry.snapshot()
@@ -349,9 +360,10 @@ def main(argv: list[str] | None = None) -> int:
             {
                 "id": "bluetooth",
                 "name": "Bluetooth do Windows",
-                "desc": "Fones, controles, mouses e teclados Bluetooth de qualquer marca.",
+                "desc": "Fones, controles, mouses e teclados Bluetooth de qualquer marca (AirPods e Beats pelo "
+                "anúncio Bluetooth da Apple).",
                 "enabled": bluetooth.enabled,
-                "status": f"{count['bluetooth']} aparelho(s) com bateria" if bluetooth.enabled else "desligado",
+                "status": bluetooth_status(count["bluetooth"]) if bluetooth.enabled else "desligado",
                 "ok": bluetooth.enabled,
                 "count": count["bluetooth"],
             },
@@ -390,7 +402,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sensors.subscribe(record)
     hotkey = Hotkey(lambda: open_panel())
-    updater = UpdateChecker(settings.update_repo)
+    updater = UpdateChecker(settings.update_repo, on_quit=lambda: request_quit())
 
     def refresh_all() -> None:
         client.refresh()

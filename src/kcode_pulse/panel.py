@@ -28,6 +28,7 @@ UI_DIR = Path(__file__).with_name("ui")
 _EDITABLE = {
     "icon_style": str,
     "theme": str,
+    "ui_theme": str,
     "low_threshold": int,
     "notify_low": bool,
     "notify_full": bool,
@@ -106,6 +107,8 @@ class Api:
                     "glyph": self._settings.glyphs.get(d.device_id, "halo"),
                     "dpi": (d.extra.get("dpi") or {}).get("dpi"),
                     "hidden": d.device_id in self._settings.hidden,
+                    "no_battery": bool(d.extra.get("no_battery")),
+                    "detail": str(d.extra.get("detail") or ""),
                 }
             )
         order = {"keyboard": 0, "mouse": 1, "headset": 2}
@@ -168,7 +171,7 @@ class Api:
 
                 if value not in CHOICES:
                     return self.state()
-            if key == "theme" and value not in ("auto", "dark", "light"):
+            if key in ("theme", "ui_theme") and value not in ("auto", "dark", "light"):
                 return self.state()
             setattr(self._settings, key, value)
             if key in ("show_ring", "show_number") and not (self._settings.show_ring or self._settings.show_number):
@@ -244,6 +247,16 @@ class Api:
             self._settings.sources[name] = bool(enabled)
             self._settings.save()
             self._on_source(name, bool(enabled))
+        return self.state()
+
+    def check_updates(self) -> dict:
+        if self._updater:
+            self._updater.check_now()
+        return self.state()
+
+    def install_update(self) -> dict:
+        if self._updater:
+            self._updater.install()
         return self.state()
 
     def install_pawnio(self) -> dict:
@@ -359,6 +372,11 @@ def set_app_id() -> None:
         pass
 
 
+def _window_background(api) -> str:
+    settings = getattr(api, "_settings", None)
+    return "#f3f5f8" if settings is not None and settings.ui_theme == "light" else "#0b0d10"
+
+
 class Panel:
     """Cuida da janela: cria escondida, mostra pelo ícone, esconde ao fechar."""
 
@@ -380,7 +398,7 @@ class Panel:
             height=height,
             min_size=(780, 540),
             hidden=True,
-            background_color="#0b0d10",
+            background_color=_window_background(api),
             text_select=False,
         )
         self.window.events.closing += self._on_closing
@@ -401,10 +419,12 @@ class Panel:
         self.window.hide()
         return False  # cancela o fechamento: só esconde
 
-    def show(self) -> None:
+    def show(self, tab: str | None = None) -> None:
         try:
             self.window.show()
             apply_window_icon(APP_NAME, self._ico, bring_front=True)
+            if tab in ("overview", "history", "settings"):
+                self.window.evaluate_js(f"window.kpShowTab && window.kpShowTab('{tab}')")
         except Exception:
             log.exception("não deu para mostrar a janela")
 

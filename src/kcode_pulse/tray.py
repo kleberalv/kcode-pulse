@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import ctypes
 import logging
 import os
 import subprocess
 import sys
 import tempfile
 import threading
+import time
+import uuid
 from collections.abc import Callable
 
 import pystray
@@ -53,23 +56,103 @@ def _debug_dump(name: str, images) -> None:
         log.debug("não gravou o ícone de diagnóstico", exc_info=True)
 
 
+def icon_guid(key: str, exe: str | None = None) -> uuid.UUID:
+    """Identidade fixa de um ícone da bandeja.
+
+    O Windows lembra a posição de cada ícone (perto do relógio ou na setinha ``^``) pela
+    identidade dele. Sem identidade própria, todos os ícones do app parecem um só: arrastar um
+    leva os outros junto, e a posição se perde ao reiniciar. O GUID nasce do nome do aparelho
+    ou do sensor e do caminho do executável (o Windows recusa o mesmo GUID vindo de outro
+    executável).
+    """
+    exe = (exe if exe is not None else sys.executable).lower()
+    return uuid.uuid5(uuid.NAMESPACE_URL, f"kcode-pulse:{exe}:{key}")
+
+
+def _win_guid(value: uuid.UUID):
+    from pystray._util import win32
+
+    g = win32.NOTIFYICONDATAW.GUID()
+    g.Data1, g.Data2, g.Data3 = value.fields[0], value.fields[1], value.fields[2]
+    for i, b in enumerate(value.bytes[8:]):
+        g.Data4[i] = b if b < 128 else b - 256  # o campo é BYTE com sinal no pystray
+    return g
+
+
 class CrispIcon(pystray.Icon):
-    """``pystray.Icon`` que entrega ao Windows o tamanho exato da bandeja.
+    """``pystray.Icon`` com o tamanho exato da bandeja e uma identidade fixa.
 
     O pystray original grava um .ico reduzido de uma imagem só e deixa o Windows
     escolher o tamanho padrão (32 px), que depois é encolhido para 16 px e fica
     borrado. Aqui o .ico leva cada tamanho desenhado à parte e o carregamento pede
-    exatamente o tamanho da bandeja.
+    exatamente o tamanho da bandeja. Cada ícone também leva um GUID próprio (``key``),
+    para o Windows mover e lembrar a posição de um por um.
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, key: str | None = None, **kwargs):
         self._ico_images = None
+        self._gen = 0  # sobe a cada desenho novo
+        self._handle_gen = -1  # desenho que está no ícone do Windows
+        self._resync = threading.Lock()
+        self.guid = icon_guid(key) if key else None
         super().__init__(*args, **kwargs)
+
+    def _message(self, code, flags, **kwargs):  # noqa: D401 — sobrescreve o método interno do pystray
+        if sys.platform != "win32" or self.guid is None:
+            return super()._message(code, flags, **kwargs)
+        from pystray._util import win32
+
+        def send(c, f, **kw):
+            data = win32.NOTIFYICONDATAW(
+                cbSize=ctypes.sizeof(win32.NOTIFYICONDATAW), hWnd=self._hwnd, uFlags=f | win32.NIF_GUID, **kw
+            )
+            data.guidItem = _win_guid(self.guid)
+            return win32.Shell_NotifyIcon(c, data)
+
+        ok = send(code, flags, **kwargs)
+        if not ok and code == win32.NIM_ADD:
+            # sobrou um ícone com este GUID de uma execução que fechou de repente: tira e põe de novo
+            send(win32.NIM_DELETE, 0)
+            ok = send(code, flags, **kwargs)
+            if not ok:
+                log.warning("o Windows recusou o ícone %s com GUID; usando sem GUID", self.name)
+                self.guid = None
+                super()._message(code, flags, **kwargs)
+        return ok
 
     def set_images(self, images) -> None:
         self._ico_images = images
+        self._gen += 1
         _debug_dump(self.name, images)
         self.icon = images[0]  # dispara a troca do ícone no pystray
+        if not getattr(self, "visible", True):
+            self._resync_when_visible()
+
+    def _resync_when_visible(self) -> None:
+        """Um desenho novo que chega enquanto o ícone ainda está sendo criado se perderia.
+
+        O pystray só aplica a imagem se o ícone já estiver visível; no boot, com o PC lento, a
+        bateria chega no meio da criação e o ícone ficava preso no desenho de "lendo". Aqui,
+        assim que ele aparece, confere se o desenho é o último e troca se não for.
+        """
+        if not self._resync.acquire(blocking=False):
+            return
+
+        def run():
+            try:
+                for _ in range(300):  # até 30 s
+                    if self.visible:
+                        break
+                    time.sleep(0.1)
+                time.sleep(0.3)
+                if self.visible and self._handle_gen != self._gen:
+                    self._update_icon()
+            except Exception:
+                log.debug("não redesenhou o ícone %s", self.name, exc_info=True)
+            finally:
+                self._resync.release()
+
+        threading.Thread(target=run, name="icone-resync", daemon=True).start()
 
     def _assert_icon_handle(self):  # noqa: D401 — sobrescreve o método interno do pystray
         if sys.platform != "win32" or not self._ico_images:
@@ -79,6 +162,7 @@ class CrispIcon(pystray.Icon):
         from pystray._util import win32
 
         size = small_icon_size()
+        self._handle_gen = self._gen
         fd, path = tempfile.mkstemp(".ico")
         os.close(fd)
         try:
@@ -89,6 +173,18 @@ class CrispIcon(pystray.Icon):
                 os.unlink(path)
             except OSError:
                 pass
+
+
+def tray_key(dev: Device) -> str:
+    """Chave estável do aparelho para o GUID do ícone.
+
+    O G HUB numera os aparelhos na ordem em que aparecem (``dev00000000``...), e a ordem muda
+    conforme o que liga primeiro; por isso a chave usa o tipo e o nome do modelo. No Bluetooth
+    o id já vem do aparelho.
+    """
+    if dev.extra.get("source", "ghub") == "ghub":
+        return f"device:{dev.kind.value}:{dev.name.strip().lower()}"
+    return f"device:{dev.device_id}"
 
 
 class TrayManager:
@@ -135,12 +231,18 @@ class TrayManager:
 
     def update(self, devices: list[Device]) -> None:
         self._all_devices = {d.device_id: d for d in devices}
-        visible = [d for d in devices if d.device_id not in self.settings.hidden]
+        # aparelho que não informa a bateria (ex.: fone Bluetooth sem esse recurso) fica só na janela
+        visible = [
+            d
+            for d in devices
+            if d.device_id not in self.settings.hidden and not (d.extra.get("no_battery") and d.percentage is None)
+        ]
         visible.sort(key=lambda d: (_KIND_ORDER.get(d.kind, 9), d.name))
         with self._lock:
             seen = set()
             for dev in visible:
                 seen.add(dev.device_id)
+                dev.extra.setdefault("tray_key", tray_key(dev))
                 short = self.settings.names.get(dev.device_id)
                 if short:
                     dev.name = short
@@ -223,7 +325,12 @@ class TrayManager:
                     text, fraction, level, dark_taskbar=self.dark_taskbar(), extra_sizes=self._extra
                 )
                 if icon is None:
-                    icon = CrispIcon(f"kcode-pulse-sensor-{sensor_id}", title=tip, menu=self._sensor_menu(sensor_id))
+                    icon = CrispIcon(
+                        f"kcode-pulse-sensor-{sensor_id}",
+                        title=tip,
+                        menu=self._sensor_menu(sensor_id),
+                        key=f"sensor:{sensor_id}",
+                    )
                     icon.set_images(images)
                     icon.run_detached()
                     self._sensor_icons[sensor_id] = icon
@@ -296,7 +403,12 @@ class TrayManager:
     # ------------------------------------------------------------------
     def _create_icon(self, dev: Device, images) -> None:
         device_id = dev.device_id
-        icon = CrispIcon(f"kcode-pulse-{device_id}", title=dev.tooltip(), menu=self._menu(device_id))
+        icon = CrispIcon(
+            f"kcode-pulse-{device_id}",
+            title=dev.tooltip(),
+            menu=self._menu(device_id),
+            key=dev.extra.get("tray_key") or tray_key(dev),
+        )
         icon.set_images(images)
         icon.run_detached()  # o pystray mostra o ícone assim que a janela dele fica pronta
         self._icons[device_id] = icon
@@ -313,12 +425,23 @@ class TrayManager:
         if device_id:
             items.append(pystray.MenuItem("Ocultar este aparelho", lambda: self._hide(device_id)))
         items += [
-            pystray.MenuItem("Abrir configurações", lambda: _open(config_dir() / "config.json")),
+            pystray.MenuItem("Abrir configurações", lambda: self._open_settings()),
             pystray.MenuItem("Abrir log", lambda: _open(data_dir() / "kcode-pulse.log")),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Sair", lambda: self.on_quit()),
         ]
         return pystray.Menu(*items)
+
+    def _open_settings(self) -> None:
+        """Abre a janela na aba Configurações (sem janela, cai no config.json)."""
+        if self.on_open_panel:
+            try:
+                self.on_open_panel("settings")
+                return
+            except TypeError:
+                self.on_open_panel()
+                return
+        _open(config_dir() / "config.json")
 
     def _hide(self, device_id: str) -> None:
         self.set_hidden(device_id, True)
@@ -338,7 +461,10 @@ class TrayManager:
             self._status_icon = None
         elif not self._icons and self._status_icon is None:
             icon = CrispIcon(
-                "kcode-pulse-status", title=f"{APP_NAME} — {self._status_text}"[:127], menu=self._menu(None)
+                "kcode-pulse-status",
+                title=f"{APP_NAME} — {self._status_text}"[:127],
+                menu=self._menu(None),
+                key="status",
             )
             icon.set_images(app_icon_set())
             icon.run_detached()
