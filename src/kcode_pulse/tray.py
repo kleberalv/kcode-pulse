@@ -5,7 +5,6 @@ from __future__ import annotations
 import ctypes
 import logging
 import os
-import subprocess
 import sys
 import tempfile
 import threading
@@ -16,6 +15,7 @@ from collections.abc import Callable
 import pystray
 
 from . import APP_NAME
+from .arquivos import open_path
 from .brand import app_icon_set
 from .icons import render_gauge_set, render_set, save_ico
 from .models import Device, DeviceKind, level_of
@@ -426,7 +426,7 @@ class TrayManager:
             items.append(pystray.MenuItem("Ocultar este aparelho", lambda: self._hide(device_id)))
         items += [
             pystray.MenuItem("Abrir configurações", lambda: self._open_settings()),
-            pystray.MenuItem("Abrir log", lambda: _open(data_dir() / "kcode-pulse.log")),
+            pystray.MenuItem("Abrir log", lambda: open_path(data_dir() / "kcode-pulse.log")),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Sair", lambda: self.on_quit()),
         ]
@@ -441,7 +441,7 @@ class TrayManager:
             except TypeError:
                 self.on_open_panel()
                 return
-        _open(config_dir() / "config.json")
+        open_path(config_dir() / "config.json")
 
     def _hide(self, device_id: str) -> None:
         self.set_hidden(device_id, True)
@@ -490,16 +490,3 @@ class TrayManager:
                 icon.notify(f"{dev.name}: carregado (100%).", APP_NAME)
         except Exception:
             log.debug("notificação não enviada", exc_info=True)
-
-
-def _open(path) -> None:
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if not path.exists():
-            path.touch()
-        if sys.platform == "win32":
-            os.startfile(str(path))  # noqa: S606 — abre no programa padrão do Windows
-        else:
-            subprocess.Popen(["xdg-open", str(path)])
-    except Exception:
-        log.exception("não abriu %s", path)
