@@ -73,11 +73,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          (cd dist && sha256sum *-setup.exe *-portatil.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
           awk -v v="[$TAG]" 'index($0, "## " v) == 1 {achou=1; next} achou && /^## \[/ {exit} achou' CHANGELOG.md > notas.md
           # A Release pode já existir (criada pela página do GitHub junto com a tag): aí só atualiza notas e arquivos.
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release edit "$TAG" --title "$TAG" --notes-file notas.md
-            gh release upload "$TAG" dist/*-setup.exe dist/*-portatil.zip --clobber
+            gh release upload "$TAG" dist/*-setup.exe dist/*-portatil.zip dist/SHA256SUMS.txt --clobber
           else
-            gh release create "$TAG" --title "$TAG" --notes-file notas.md dist/*-setup.exe dist/*-portatil.zip
+            gh release create "$TAG" --title "$TAG" --notes-file notas.md dist/*-setup.exe dist/*-portatil.zip dist/SHA256SUMS.txt
           fi

@@ -2,7 +2,7 @@
 ; Instala para o usuário (sem administrador) em %LOCALAPPDATA%\Programs\KCode Pulse.
 
 #ifndef AppVersion
-  #define AppVersion "0.5.0"
+  #define AppVersion "0.6.0"
 #endif
 
 [Setup]
@@ -22,6 +22,9 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesInstallIn64BitMode=x64compatible
+; atualização pelo próprio app (/SILENT): fecha a cópia aberta antes de trocar os arquivos
+CloseApplications=force
+RestartApplications=no
 
 [Languages]
 Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
@@ -41,10 +44,12 @@ Name: "{userdesktop}\KCode Pulse"; Filename: "{app}\KCode Pulse.exe"; Tasks: des
 
 [Run]
 ; o PawnIO vem do pacote oficial do winget; o próprio instalador dele pede a confirmação do Windows
-Filename: "winget"; Parameters: "install --id namazso.PawnIO --exact --source winget --silent --accept-package-agreements --accept-source-agreements"; StatusMsg: "Instalando o PawnIO..."; Flags: runhidden waituntilterminated; Tasks: pawnio
-Filename: "{app}\KCode Pulse.exe"; Parameters: "--iniciar-com-windows"; Flags: runhidden waituntilterminated; Tasks: startup
-Filename: "{app}\KCode Pulse.exe"; Parameters: "--nao-iniciar-com-windows"; Flags: runhidden waituntilterminated; Tasks: not startup
+Filename: "winget"; Parameters: "install --id namazso.PawnIO --exact --source winget --silent --accept-package-agreements --accept-source-agreements"; StatusMsg: "Instalando o PawnIO..."; Flags: runhidden waituntilterminated skipifsilent; Tasks: pawnio
+Filename: "{app}\KCode Pulse.exe"; Parameters: "--iniciar-com-windows"; Flags: runhidden waituntilterminated skipifsilent; Tasks: startup
+Filename: "{app}\KCode Pulse.exe"; Parameters: "--nao-iniciar-com-windows"; Flags: runhidden waituntilterminated skipifsilent; Tasks: not startup
 Filename: "{app}\KCode Pulse.exe"; Description: "Abrir o KCode Pulse"; Flags: nowait postinstall skipifsilent
+; depois de uma atualização pelo app (silenciosa), abre de novo só na bandeja
+Filename: "{app}\KCode Pulse.exe"; Parameters: "--bandeja"; Flags: nowait skipifnotsilent
 
 [UninstallRun]
 Filename: "{app}\KCode Pulse.exe"; Parameters: "--nao-iniciar-com-windows"; Flags: runhidden waituntilterminated; RunOnceId: "startup"
