@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "src"))
 datas = collect_data_files("kcode_pulse", subdir="ui") + collect_data_files("kcode_pulse", subdir="assets")
 binaries = []
 hiddenimports = ["kcode_pulse.__main__", "pystray._win32", "webview.platforms.winforms", "webview.platforms.edgechromium"]
-for pkg in ("webview", "clr_loader", "pythonnet", "HardwareMonitor"):
+for pkg in ("webview", "clr_loader", "pythonnet", "HardwareMonitor", "bleak", "winrt"):
     try:
         d, b, h = collect_all(pkg)
         datas += d
