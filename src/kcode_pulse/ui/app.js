@@ -87,6 +87,7 @@ function renderDevices(devices, low) {
     }
     $(".glyph", card).innerHTML = svg(d.kind in ICON ? d.kind : "other");
     $(".name", card).textContent = d.name;
+    $(".name", card).title = d.name;
     const known = d.online && d.percentage != null;
     $(".pct", card).innerHTML = known ? `${d.percentage}<small>%</small>` : "—";
     $(".state", card).textContent = !d.online
@@ -99,7 +100,7 @@ function renderDevices(devices, low) {
     card.classList.toggle("offline", !d.online);
     card.classList.toggle("charging", d.online && d.charging);
     card.classList.toggle("low", known && !d.charging && d.percentage <= low);
-    card.classList.toggle("mid", known && !d.charging && d.percentage > low && d.percentage <= low + 10);
+    card.classList.toggle("mid", known && !d.charging && d.percentage > low && d.percentage < 50);
     setRing($(".ring", card), known ? d.percentage / 100 : 0);
     let sp = $(".spark-box", card);
     if (!sp) {
