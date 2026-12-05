@@ -43,20 +43,36 @@ let state = null;
 let api = null;
 
 // ---------------------------------------------------------------- abas
-document.querySelectorAll(".tab").forEach((btn) =>
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((b) => {
-      b.classList.toggle("active", b === btn);
-      b.setAttribute("aria-selected", b === btn);
-    });
-    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("hidden", v.id !== `tab-${btn.dataset.tab}`));
-    if (btn.dataset.tab === "history") {
-      if (!histKey && state && state.devices.length) histKey = "bat:" + state.devices[0].id;
-      if (state) renderHistList(state);
-      drawHistory();
-    }
-  })
-);
+function showTab(name) {
+  const btn = document.querySelector(`.tab[data-tab="${name}"]`);
+  if (!btn) return;
+  document.querySelectorAll(".tab").forEach((b) => {
+    b.classList.toggle("active", b === btn);
+    b.setAttribute("aria-selected", b === btn);
+  });
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("hidden", v.id !== `tab-${name}`));
+  window.scrollTo(0, 0);
+  if (name === "history") {
+    if (!histKey && state && state.devices.length) histKey = "bat:" + state.devices[0].id;
+    if (state) renderHistList(state);
+    drawHistory();
+  }
+}
+window.kpShowTab = showTab; // o Python chama ao abrir pelo menu "Abrir configurações"
+document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => showTab(btn.dataset.tab)));
+
+// ---------------------------------------------------------------- tema
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+let uiTheme = "auto";
+try { uiTheme = localStorage.getItem("ui_theme") || "auto"; } catch (e) { /* sem armazenamento */ }
+function applyTheme(choice) {
+  uiTheme = choice || "auto";
+  const light = uiTheme === "light" || (uiTheme === "auto" && !darkQuery.matches);
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  try { localStorage.setItem("ui_theme", uiTheme); } catch (e) { /* sem armazenamento */ }
+}
+applyTheme(uiTheme);
+darkQuery.addEventListener("change", () => applyTheme(uiTheme));
 
 // ---------------------------------------------------------------- periféricos
 function setRing(svgEl, fraction) {
@@ -94,7 +110,9 @@ function renderDevices(devices, low) {
       ? "Desligado ou dormindo"
       : d.charging
       ? d.percentage >= 100 ? "Carregado" : "Carregando"
-      : d.percentage == null ? "Lendo a bateria…" : d.percentage <= low ? "Bateria baixa" : "Em uso";
+      : d.percentage == null ? (d.no_battery ? "Conectado · o aparelho não informa a bateria" : "Lendo a bateria…") : d.percentage <= low ? "Bateria baixa" : "Em uso";
+    $(".state", card).classList.toggle("nobat", !!d.no_battery && d.percentage == null);
+    if (d.detail) $(".state", card).textContent += ` · ${d.detail}`;
     if (d.online && !d.charging && d.hours_left) $(".state", card).textContent += ` · ≈ ${fmtHours(d.hours_left)} restantes`;
     if (d.online && d.dpi) $(".state", card).textContent += ` · ${d.dpi} DPI`;
     card.classList.toggle("offline", !d.online);
@@ -228,6 +246,9 @@ function renderSystem(sensors, providers) {
 
 // ---------------------------------------------------------------- configurações
 function renderSettings(s) {
+  const ut = $("#set-ui_theme");
+  if (document.activeElement !== ut) ut.value = s.settings.ui_theme || "auto";
+  if ((s.settings.ui_theme || "auto") !== uiTheme) applyTheme(s.settings.ui_theme);
   for (const key of ["theme", "badge_corner"]) {
     const el = $(`#set-${key}`);
     if (document.activeElement !== el) el.value = s.settings[key];
@@ -380,12 +401,38 @@ async function drawHistory() {
     <g class="grid">${grid.join("")}</g><path class="area" d="${area}"/><path class="line" d="${line}"/></svg>`;
 }
 
+function updateButtons(u, big) {
+  if (u.state === "downloading" || u.state === "installing")
+    return `<span class="bar-dl"><i></i></span><small>${u.state === "downloading" ? "Baixando..." : "Instalando, o app vai fechar e abrir de novo..."}</small>`;
+  if (u.available) {
+    const main = u.installable
+      ? `<button class="primary" data-upd="install">Atualizar agora</button>`
+      : `<button class="primary" data-url="${esc(u.url)}">Baixar na página</button>`;
+    return `${main}<button class="ghost" data-url="${esc(u.url)}">Ver novidades</button>`;
+  }
+  return big ? "" : `<button class="ghost" data-upd="check" ${u.state === "checking" ? "disabled" : ""}>${u.state === "checking" ? "Procurando..." : "Procurar agora"}</button>`;
+}
+
 function renderUpdate(s) {
   const u = s.update || {};
-  $("#update-banner").innerHTML = u.available
-    ? `<div class="update"><span><b>Versão ${esc(u.version)} disponível.</b> Você está na ${esc(s.app.version)}.</span>
-       <span class="actions"><button class="primary" data-url="${esc(u.url)}">Ver novidades e baixar</button></span></div>`
+  const busy = u.state === "downloading" || u.state === "installing";
+  $("#update-banner").innerHTML = u.available || busy
+    ? `<div class="update"><span><b>Versão ${esc(u.version)} disponível.</b> Você está na ${esc(s.app.version)}.${u.error ? ` <span class="err">${esc(u.error)}</span>` : ""}</span>
+       <span class="actions">${updateButtons(u, true)}</span></div>`
     : "";
+  if (!u.enabled) {
+    $("#upd-title").textContent = `Versão ${s.app.version}`;
+    $("#upd-note").textContent = "Procura de atualizações desligada.";
+    $("#upd-actions").innerHTML = "";
+    return;
+  }
+  $("#upd-title").textContent = `Versão ${s.app.version}`;
+  let note = "Procura nas Releases do GitHub.";
+  if (u.error) note = u.error;
+  else if (u.available) note = `A versão ${u.version} está disponível.` + (u.installable ? "" : " Nesta cópia (portátil), baixe pela página.");
+  else if (u.checked) note = "Você está na versão mais nova.";
+  $("#upd-note").textContent = note;
+  $("#upd-actions").innerHTML = updateButtons(u, false);
 }
 
 function renderTrayList(s) {
@@ -476,6 +523,8 @@ document.addEventListener("click", (e) => {
     histRange = Number(rg.dataset.range);
     return drawHistory();
   }
+  const upd = e.target.closest("[data-upd]");
+  if (upd) return call(upd.dataset.upd === "install" ? "install_update" : "check_updates");
   const u = e.target.closest("[data-url]");
   if (u) return call("open_url", u.dataset.url);
   const tray = e.target.closest("[data-tray]");
@@ -491,6 +540,10 @@ $("#btn-refresh").addEventListener("click", () => call("refresh"));
 $("#btn-admin").addEventListener("click", () => call("restart_as_admin"));
 $("#btn-log").addEventListener("click", () => call("open_log"));
 $("#btn-config").addEventListener("click", () => call("open_config"));
+$("#set-ui_theme").addEventListener("change", (e) => {
+  applyTheme(e.target.value);
+  call("set_setting", "ui_theme", e.target.value);
+});
 for (const key of ["theme", "badge_corner", "hotkey"]) $(`#set-${key}`).addEventListener("change", (e) => call("set_setting", key, e.target.value));
 $("#btn-quit").addEventListener("click", () => call("quit"));
 for (const key of ["notify_low", "notify_full", "auto_pawnio", "check_updates", "always_admin", "show_ring", "show_number"]) $(`#set-${key}`).addEventListener("change", (e) => call("set_setting", key, e.target.checked));

@@ -34,6 +34,8 @@ class Settings:
     low_threshold: int = 20
     #: "auto" segue o tema do Windows; "dark" ou "light" fixa a cor do número
     theme: str = "auto"
+    #: tema da janela: "auto" (segue o Windows), "dark" ou "light"
+    ui_theme: str = "auto"
     #: "canto" (desenho + porcentagem num canto), "aparelho" (desenho no anel) ou "porcentagem" (número no anel)
     icon_style: str = "canto"
     #: círculo de bateria em volta do desenho (verde/amarelo/vermelho; azul carregando)

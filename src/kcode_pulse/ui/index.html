@@ -57,6 +57,18 @@
   <section id="tab-settings" class="view hidden">
     <div class="settings">
       <div class="card setting-card">
+        <h3>Aparência</h3>
+        <label class="row">
+          <span><b>Tema da janela</b><small>Automático segue o modo claro ou escuro do Windows.</small></span>
+          <select id="set-ui_theme">
+            <option value="auto">Automático</option>
+            <option value="dark">Escuro</option>
+            <option value="light">Claro</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="card setting-card">
         <h3>Bandeja</h3>
         <label class="row">
           <span><b>Círculo de bateria</b><small>Em volta do desenho: verde carregado, amarelo na metade, vermelho perto de acabar, azul carregando.</small></span>
@@ -133,8 +145,16 @@
           <span><b>Atalho para abrir</b><small id="hotkey-note">Abre esta janela de qualquer lugar.</small></span>
           <select id="set-hotkey"></select>
         </label>
+      </div>
+
+      <div class="card setting-card">
+        <h3>Atualizações</h3>
+        <div class="row update-row">
+          <span><b id="upd-title">Versão</b><small id="upd-note">Procura nas Releases do GitHub.</small></span>
+          <span class="uv" id="upd-actions"></span>
+        </div>
         <label class="row">
-          <span><b>Procurar atualizações</b><small>Uma vez por dia, nas releases do GitHub.</small></span>
+          <span><b>Procurar sozinho</b><small>Uma vez por dia; avisa aqui quando houver versão nova.</small></span>
           <input type="checkbox" class="switch" id="set-check_updates">
         </label>
       </div>
