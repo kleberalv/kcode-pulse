@@ -331,3 +331,28 @@ def test_state_reports_devices_without_battery(tmp_path, monkeypatch):
     api._registry.set_devices([dev], source="bluetooth")
     item = next(d for d in api.state()["devices"] if d["id"] == "bt-9")
     assert item["no_battery"] is True and item["detail"] == "E 90%"
+
+
+# ---------------------------------------------------------------- App (montagem)
+
+
+def test_app_wires_sources_tray_and_quit(tray_module, monkeypatch):
+    import kcode_pulse.app as app_mod
+    from kcode_pulse.settings import Settings
+
+    monkeypatch.setattr(app_mod, "window_available", lambda: False)
+    app = app_mod.App(Settings(sources={"ghub": True, "bluetooth": False}), tray_only=True)
+    assert app.has_window is False and app.tray.on_open_panel is None
+    assert app.bluetooth.enabled is False
+    info = {s["id"]: s for s in app.sources_info()}
+    assert info["bluetooth"]["status"] == "desligado" and info["ghub"]["enabled"] is True
+
+    # um aparelho novo no registro chega na bandeja
+    app.registry.set_devices([Device("dev1", "G915 X", DeviceKind.KEYBOARD, 80)])
+    _, Icon = tray_module
+    assert any(i.name == "kcode-pulse-dev1" for i in Icon.instances)
+
+    app.set_source("bluetooth", True)
+    assert app.bluetooth.enabled is True
+    app.request_quit()
+    assert app._done.is_set()

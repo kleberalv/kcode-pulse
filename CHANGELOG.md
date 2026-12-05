@@ -2,6 +2,15 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## [v0.6.1] — 2026-12-05
+
+### Mudou
+
+- **Instalador sem a pergunta da pasta:** instala direto em `%LOCALAPPDATA%\Programs\KCode Pulse`.
+- **Código reorganizado** (sem mudança para quem usa): o app montado virou a classe `App` (`app.py`), a cópia única
+  foi para `instancia.py`, a função de abrir arquivos deixou de estar repetida (`arquivos.py`) e a interface foi
+  dividida em partes (`ui/js/`).
+
 ## [v0.6.0] — 2026-12-05
 
 ### Adicionado
