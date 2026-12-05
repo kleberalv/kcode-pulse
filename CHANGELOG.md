@@ -2,6 +2,15 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## [v0.6.2] — 2026-12-05
+
+### Corrigido
+
+- **Instalar por cima com o app aberto dava "Acesso negado"** (DeleteFile falhou; código 5): o app roda como
+  administrador e o instalador não conseguia fechá-lo. Agora o instalador (e o desinstalador) pede para o próprio
+  app fechar antes de trocar os arquivos, e só avisa se ele não fechar em 15 s.
+- Acentos do instalador: o script agora é salvo em UTF-8 com BOM, que o Inno Setup lê sem erro.
+
 ## [v0.6.1] — 2026-12-05
 
 ### Mudou
