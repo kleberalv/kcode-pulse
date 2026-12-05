@@ -1,0 +1,43 @@
+# Testes e lint no PR para a main, no Windows (onde o app roda) e no Linux.
+name: Testes
+
+on:
+  # Padrão KCode: os testes rodam no PR para a main (o CI; a main só aceita com eles passando) e na tag vX.Y.Z criada
+  # na main (o versao.yml testa de novo e só publica se tudo passar). Os PRs para develop e staging não rodam testes,
+  # para não gastar os minutos do GitHub Actions à toa; antes de abri-los, os testes rodam na máquina
+  # (docker compose run --rm testes). Também dá para rodar à mão ("Run workflow" na aba Actions).
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Dependências
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Lint e formatação (Ruff)
+        run: |
+          python -m ruff check .
+          python -m ruff format --check .
+
+      - name: Testes
+        run: python -m pytest -q

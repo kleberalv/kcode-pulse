@@ -1,0 +1,77 @@
+# Uma tag vX.Y.Z publica a versão: confere que a tag é da main e bate com a versão do código, roda os testes, gera o
+# executável (PyInstaller) e o instalador (Inno Setup) e cria a Release com o trecho do CHANGELOG.
+name: Versão
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag a publicar (ex.: v0.5.1)'
+        required: true
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - name: A tag é da main
+        run: |
+          git fetch --quiet origin main
+          if ! git merge-base --is-ancestor "$(git rev-list -n 1 HEAD)" origin/main; then
+            echo "::error::A tag $TAG não está na main: as versões saem sempre da main (develop → staging → main)."
+            exit 1
+          fi
+
+      - name: A tag bate com a versão do código
+        run: |
+          versao="${TAG#v}"
+          erro=0
+          grep -q "^version = \"$versao\"" pyproject.toml || { echo "::error::pyproject.toml não está em $versao"; erro=1; }
+          grep -q "__version__ = \"$versao\"" src/kcode_pulse/__init__.py || { echo "::error::__init__.py não está em $versao"; erro=1; }
+          grep -q "## \[$TAG\]" CHANGELOG.md || { echo "::error::CHANGELOG.md sem a seção [$TAG]"; erro=1; }
+          exit $erro
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Dependências e testes
+        run: |
+          python -m pip install -r requirements-dev.txt pyinstaller
+          python -m ruff check .
+          python -m pytest -q
+
+      - name: Executável
+        run: python -m PyInstaller packaging/kcode-pulse.spec --noconfirm --distpath dist --workpath build
+
+      - name: Instalador e zip portátil
+        shell: pwsh
+        run: |
+          $v = "$env:TAG".TrimStart("v")
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" packaging\installer.iss
+          Compress-Archive -Path "dist\KCode Pulse\*" -DestinationPath "dist\KCodePulse-$v-portatil.zip"
+
+      - name: Release no GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="[$TAG]" 'index($0, "## " v) == 1 {achou=1; next} achou && /^## \[/ {exit} achou' CHANGELOG.md > notas.md
+          gh release create "$TAG" --title "$TAG" --notes-file notas.md dist/*-setup.exe dist/*-portatil.zip

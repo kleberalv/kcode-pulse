@@ -1,0 +1,34 @@
+# Dependabot (atualização das dependências). Correções e melhorias compatíveis vêm juntas num PR só; versão principal
+# nova vem separada (espera o Kleber).
+version: 2
+
+updates:
+  # bibliotecas Python (pip): toda terça às 6h (dias diferentes para os PRs não brigarem pela versão).
+  - package-ecosystem: pip
+    directory: '/'
+    schedule:
+      interval: monthly
+      day: tuesday
+      time: '06:00'
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'deps'
+    groups:
+      pequenas:
+        update-types: ['minor', 'patch']
+
+  # automações do GitHub (Actions): toda quarta às 6h.
+  - package-ecosystem: github-actions
+    directory: '/'
+    schedule:
+      interval: monthly
+      day: wednesday
+      time: '06:00'
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'deps'
+    groups:
+      pequenas:
+        update-types: ['minor', 'patch']
