@@ -43,6 +43,7 @@ Name: "{userdesktop}\KCode Pulse"; Filename: "{app}\KCode Pulse.exe"; Tasks: des
 ; o PawnIO vem do pacote oficial do winget; o próprio instalador dele pede a confirmação do Windows
 Filename: "winget"; Parameters: "install --id namazso.PawnIO --exact --source winget --silent --accept-package-agreements --accept-source-agreements"; StatusMsg: "Instalando o PawnIO..."; Flags: runhidden waituntilterminated; Tasks: pawnio
 Filename: "{app}\KCode Pulse.exe"; Parameters: "--iniciar-com-windows"; Flags: runhidden waituntilterminated; Tasks: startup
+Filename: "{app}\KCode Pulse.exe"; Parameters: "--nao-iniciar-com-windows"; Flags: runhidden waituntilterminated; Tasks: not startup
 Filename: "{app}\KCode Pulse.exe"; Description: "Abrir o KCode Pulse"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]

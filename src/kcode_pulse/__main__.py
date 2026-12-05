@@ -263,6 +263,11 @@ def main(argv: list[str] | None = None) -> int:
         from . import startup
 
         ok = startup.enable(elevated=is_admin()) if args.iniciar_com_windows else startup.disable()
+        if args.nao_iniciar_com_windows:
+            # escolha explícita (ex.: desmarcada no instalador): a primeira abertura não liga a inicialização sozinha
+            prefs = Settings.load()
+            prefs.startup_configured = True
+            prefs.save()
         st = startup.status()
         modo = " (como administrador)" if st["elevated"] else ""
         print(f"Abrir junto com o Windows: {'ligado' + modo if st['enabled'] else 'desligado'}")
