@@ -1,0 +1,21 @@
+services:
+  # docker compose run --rm testes
+  testes:
+    build: .
+    volumes:
+      - .:/app
+    command: python -m pytest -q
+
+  # docker compose run --rm lint
+  lint:
+    build: .
+    volumes:
+      - .:/app
+    command: sh -c "ruff check . && ruff format --check ."
+
+  # docker compose run --rm previa   (gera docs/icones-tema-escuro.png)
+  previa:
+    build: .
+    volumes:
+      - .:/app
+    command: python -m kcode_pulse --preview docs/icones-tema-escuro.png

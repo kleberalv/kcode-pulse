@@ -1,0 +1,6 @@
+Pillow>=10
+pystray>=0.19.5
+websocket-client>=1.7
+pywebview>=5.0
+HardwareMonitor>=1.0; sys_platform == "win32"
+psutil>=5.9
