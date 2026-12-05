@@ -1,170 +1,214 @@
 <div align="center">
 
-<img src="docs/logo.png" width="88" alt="KCode Pulse">
+<img src="docs/logo.png" width="96" alt="KCode Pulse">
 
 # KCode Pulse
 
-**A bateria dos periféricos Logitech e os sensores do PC, perto do relógio e numa janela escura.**
+**A bateria do seu teclado, mouse e fone perto do relógio do Windows, e os sensores do PC numa janela escura.**
 
-![Versão](https://img.shields.io/badge/versão-0.5.0-00c2ff?style=flat-square)
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
+[![Versão](https://img.shields.io/github/v/release/kleberalv/kcode-pulse?label=vers%C3%A3o&color=00c2ff&style=flat-square)](https://github.com/kleberalv/kcode-pulse/releases/latest)
+[![Testes](https://img.shields.io/github/actions/workflow/status/kleberalv/kcode-pulse/ci.yml?label=testes&style=flat-square)](https://github.com/kleberalv/kcode-pulse/actions/workflows/ci.yml)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-148-2be38b?style=flat-square)
-![Licença](https://img.shields.io/badge/licença-MIT-6b7280?style=flat-square)
-[![Testes](https://github.com/kleberalv/kcode-pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/kleberalv/kcode-pulse/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-6b7280?style=flat-square)](LICENSE)
+
+[**⬇ Baixar o instalador**](https://github.com/kleberalv/kcode-pulse/releases/latest) ·
+[Como instalar](#instalação) · [Dúvidas e problemas](#dúvidas-e-problemas) · [Novidades](CHANGELOG.md)
 
 ![Janela do KCode Pulse](docs/janela.png)
 
 </div>
 
-## O que é
+## O que ele faz
 
-- **Bandeja:** um ícone por periférico (teclado, mouse, fone) com o desenho do aparelho e a **porcentagem no canto**
-  (ou, se preferir, o anel de bateria no estilo do Halo). Dá para **escolher o desenho** de cada aparelho. Reconhece sozinho qualquer periférico com bateria que o G HUB mostrar,
-  inclusive fones como o G522.
-- **Janela:** clique em um ícone para abrir. Mostra os periféricos e o PC: temperatura, uso e clock da CPU;
-  temperatura, uso, fan, memória e consumo da placa de vídeo; uso e velocidade da RAM; e as fans.
-- **Você escolhe o que vai para a bandeja:** em Configurações → Na bandeja, uma chave para cada periférico e cada
-  sensor (ou o alfinete direto no card). Um sensor fixado vira um ícone com o número e o anel enchendo.
-- **Periféricos de outras marcas:** fones, controles, mouses e teclados Bluetooth aparecem pela bateria que o
-  Windows informa. Razer, Corsair, SteelSeries e HyperX não liberam a bateria dos receptores próprios para outros
-  programas.
-- **Tempo restante** de bateria (estimativa do G HUB) e **aviso de temperatura alta**.
-- **Mais do PC:** consumo e tensão da CPU, temperaturas da placa-mãe e dos discos, espaço livre, rede e tempo ligado.
-- **Histórico:** mini gráficos nos cards e uma aba com o gráfico da bateria (até 7 dias) e dos sensores.
-- **Atalho de teclado** (Ctrl+Alt+K) para abrir a janela e **aviso de versão nova** pelo GitHub.
-- **Avisos** de bateria baixa e de carga completa.
-- **Abre junto com o Windows**, só na bandeja.
+- **Bateria na bandeja:** um ícone para cada periférico, com o desenho do aparelho e um círculo que enche conforme a
+  carga. Passe o mouse para ver a porcentagem, o tempo restante e o DPI do mouse.
+- **Funciona com o fone também:** lê pelo **Logitech G HUB** tudo o que ele mostra, inclusive fones como o G522, que
+  outros apps não reconhecem. Aparelhos **Bluetooth de qualquer marca** (fones, controles, mouses) entram pela bateria
+  que o Windows informa.
+- **Sensores do PC:** temperatura, uso, clock, consumo e tensão da CPU; temperatura, uso, fan, memória e consumo da
+  placa de vídeo; memória RAM; fans; temperaturas da placa-mãe e dos SSDs; espaço dos discos; rede.
+- **Você escolhe o que vai para a bandeja:** periféricos e sensores (por exemplo, a temperatura da CPU como um ícone
+  com o número).
+- **Histórico:** mini gráficos e uma aba com o gráfico da bateria (até 7 dias) e dos sensores.
+- **Avisos** de bateria baixa, carga completa e temperatura alta.
+- **Do seu jeito:** círculo, número ou os dois; vários desenhos para cada aparelho; atalho de teclado (Ctrl+Alt+K).
+- **Abre com o Windows**, já como administrador e sem pedir confirmação a cada boot.
 
-![Ícones da bandeja](docs/icones-tema-escuro.png)
+### Os ícones
 
-Círculo de bateria, porcentagem no canto, ou os dois (Configurações → Bandeja):
+<img src="docs/icones-tema-escuro.png" width="460" alt="Ícones da bandeja: só o círculo, só o número e os dois">
+
+Em cima, só o círculo (padrão); no meio, só a porcentagem; embaixo, os dois juntos.
 
 | Cor | Quando |
 |---|---|
-| Verde | carregado (50% ou mais) |
-| Amarelo | na metade |
-| Vermelho | perto de acabar (20% por padrão), com aviso |
-| Azul | carregando |
+| 🟢 Verde | carregado (50% ou mais) |
+| 🟡 Amarelo | na metade |
+| 🔴 Vermelho | perto de acabar (20% por padrão), com aviso do Windows |
+| 🔵 Azul | carregando |
 | Apagado | desligado ou dormindo |
 
-### De onde vêm os dados
+## Instalação
 
-| O quê | Fonte | Precisa de administrador? |
-|---|---|---|
-| Bateria dos periféricos | API local do **G HUB** (`ws://localhost:9010`) | não |
-| Placa de vídeo NVIDIA | `nvml.dll` do driver da NVIDIA | não |
-| Uso da CPU, memória, velocidade da RAM | API do Windows | não |
-| Bateria Bluetooth (qualquer marca) | Windows (`DEVPKEY_Bluetooth_Battery`) | não |
-| Rede, discos, tempo ligado | psutil | não |
-| **Temperatura e tensão da CPU, fans, placa-mãe, SSDs** | **LibreHardwareMonitor** (pacote `HardwareMonitor`) | **sim**, e o driver PawnIO |
+### Do que você precisa
 
-O G HUB precisa estar aberto (ele já inicia com o Windows). Se fechar, os ícones ficam apagados e o app reconecta
-sozinho.
-
-## Como usar
-
-### 1. Pré-requisitos
-
-| Programa | Observação |
+| | |
 |---|---|
-| **Windows 10 ou 11** | com o WebView2 (já vem no Windows 11) |
-| **Python 3.10+** | com o `py` (Python Launcher) ou o `python` no PATH |
-| **Logitech G HUB** | aberto, com os periféricos aparecendo nele |
-| **PawnIO** *(opcional)* | driver gratuito para a temperatura da CPU; o app instala com um clique (ou [pawnio.eu](https://pawnio.eu/)) |
+| **Windows 10 ou 11** (64 bits) | o WebView2 da janela já vem no Windows 11 e no Edge |
+| **Logitech G HUB** | instalado e aberto, para os periféricos Logitech (ele já abre com o Windows) |
 
-### 2. Instalar
+Não precisa de Python para usar pelo instalador.
 
-**Pelo instalador:** baixe o `KCodePulse-x.y.z-setup.exe` nas
-[Releases](https://github.com/kleberalv/kcode-pulse/releases). Não precisa de Python; ele
-oferece abrir junto com o Windows e instalar o PawnIO.
+### Passo a passo
 
-**Pelo código:** dois cliques em **`scripts\instalar.bat`** (uma vez).
+1. Baixe o **`KCodePulse-x.y.z-setup.exe`** em [Releases](https://github.com/kleberalv/kcode-pulse/releases/latest).
+2. Abra o instalador. Se aparecer a tela azul **"O Windows protegeu o computador"**, clique em **Mais informações** →
+   **Executar assim mesmo**. Isso acontece com programas novos que ainda não têm assinatura digital paga; o código está
+   todo aqui no repositório.
+3. Deixe marcadas as opções **Abrir junto com o Windows** e **Instalar o driver PawnIO** (necessário para a
+   temperatura da CPU e as fans; o Windows pode pedir confirmação).
+4. Ao abrir pela primeira vez, o KCode Pulse pede **uma vez** para rodar como administrador. Aceite: assim ele lê
+   todos os sensores e, dali em diante, abre como administrador sozinho, inclusive quando o PC liga.
+5. Os ícones aparecem perto do relógio. Se estiverem escondidos na setinha **`^`**, arraste cada um para a barra de
+   tarefas para ficarem sempre visíveis.
 
-### 3. Abrir
+Prefere sem instalar? Baixe o **`KCodePulse-x.y.z-portatil.zip`**, extraia numa pasta e abra o `KCode Pulse.exe`.
 
-Dois cliques em **`iniciar.pyw`**: a janela abre e os ícones aparecem perto do relógio (talvez na setinha `^`;
-arraste-os para a barra para ficarem sempre visíveis). Fechar a janela só a esconde; para sair, botão direito em um
-ícone → **Sair**.
+### Usando
 
-### 4. Temperatura da CPU e fans
+- **Clique em um ícone** (ou aperte **Ctrl+Alt+K**) para abrir a janela. Fechar a janela só a esconde; o app continua
+  na bandeja.
+- **Configurações:** círculo e/ou número, cores, desenho de cada aparelho, o que aparece na bandeja, avisos, atalho e
+  abrir com o Windows.
+- **Sair:** botão direito em um ícone → **Sair**, ou Configurações → **Fechar**.
+- **Desinstalar:** Configurações do Windows → Aplicativos → **KCode Pulse** → Desinstalar.
 
-Na janela, **Instalar PawnIO** e **Abrir como administrador** (o Windows pede confirmação). Depois, em
-**Configurações → Abrir junto com o Windows**, ligue a chave com o app já como administrador: ele cria uma tarefa
-agendada que abre como administrador sem perguntar a cada boot.
+## Dúvidas e problemas
 
-### Abrir junto com o Windows
+<details>
+<summary><b>O periférico não aparece ou fica apagado</b></summary>
 
-A chave em **Configurações**, ou `scripts\iniciar-com-o-windows.bat` / `scripts\nao-iniciar-com-o-windows.bat`.
-Ao ligar o PC ele abre só na bandeja (`--bandeja`).
+- O **G HUB precisa estar aberto** e mostrando o aparelho. Se o G HUB fechar, o KCode Pulse espera e reconecta sozinho.
+- Ícone apagado com "desligado ou dormindo" é normal: o aparelho está desligado ou entrou em economia de energia
+  (teclados e mouses sem fio dormem depois de alguns minutos parados). Mexa nele e a bateria volta em segundos.
+- Aparelhos Bluetooth aparecem só se o Windows informar a bateria deles (Configurações do Windows → Bluetooth e
+  dispositivos).
+</details>
 
-## Configurações
+<details>
+<summary><b>A temperatura da CPU ou as fans não aparecem</b></summary>
 
-Quase tudo fica na tela **Configurações**. O arquivo completo está em `%APPDATA%\KCodePulse\config.json`:
+Elas precisam de duas coisas, e a janela avisa qual falta, com um botão para resolver:
 
-| Chave | Padrão | O que faz |
+1. O driver gratuito **PawnIO** (botão **Instalar PawnIO**, ou [pawnio.eu](https://pawnio.eu/)).
+2. O app **aberto como administrador** (botão **Abrir como administrador**).
+
+Algumas placas-mãe não informam as fans ao Windows; nesse caso elas não aparecem em nenhum programa desse tipo.
+</details>
+
+<details>
+<summary><b>Os ícones estão na setinha ^ e não perto do relógio</b></summary>
+
+O Windows decide onde ícones novos aparecem. Abra a setinha `^` e arraste os ícones do KCode Pulse para a barra de
+tarefas; ele lembra a posição.
+</details>
+
+<details>
+<summary><b>Tenho Razer, Corsair, SteelSeries ou HyperX</b></summary>
+
+Essas marcas não deixam outros programas lerem a bateria pelos receptores USB próprios. Conectados por
+**Bluetooth**, eles aparecem pela bateria que o Windows informa.
+</details>
+
+<details>
+<summary><b>O antivírus reclamou</b></summary>
+
+Programas novos, sem assinatura digital e empacotados com PyInstaller às vezes são marcados por engano. O código-fonte
+está todo aqui e o instalador é gerado pelo GitHub Actions a partir dele ([workflow](.github/workflows/versao.yml)).
+</details>
+
+<details>
+<summary><b>Onde ficam as configurações e o log?</b></summary>
+
+- Configurações: `%APPDATA%\KCodePulse\config.json` (quase tudo também está na tela de Configurações).
+- Log: `%LOCALAPPDATA%\KCodePulse\kcode-pulse.log` (Configurações → **Abrir log**). Ao relatar um problema, anexe-o.
+</details>
+
+### Privacidade
+
+O KCode Pulse não envia nada para lugar nenhum. Ele conversa só com o G HUB e com o Windows do seu computador, e uma
+vez por dia consulta as [Releases](https://github.com/kleberalv/kcode-pulse/releases) do GitHub para avisar se há
+versão nova (dá para desligar em Configurações).
+
+### Encontrou um problema?
+
+Abra uma [issue](https://github.com/kleberalv/kcode-pulse/issues) contando o que aconteceu, o Windows e os
+periféricos que você usa, e anexe o log.
+
+## Como funciona
+
+| O quê | De onde vem | Precisa de administrador? |
 |---|---|---|
-| `low_threshold` | `20` | nível baixo (vermelho + aviso) |
-| `theme` | `"auto"` | cor dos ícones: segue a barra, `"dark"` ou `"light"` |
-| `notify_low` / `notify_full` | `true` | avisos de bateria baixa e de carga completa |
-| `hidden` | `[]` | periféricos que não aparecem na bandeja |
-| `names` | `{}` | nomes curtos, ex.: `{"dev00000000": "Fone"}` |
-| `pinned` | `[]` | sensores fixados na bandeja, ex.: `["cpu.temp", "gpu.temp"]` |
-| `refresh_seconds` | `120` | de quanto em quanto tempo pede a bateria de novo |
-| `sensor_seconds` | `2` | de quanto em quanto tempo lê os sensores |
-| `sources` | `{"ghub": true, "bluetooth": true}` | de onde vêm os periféricos |
-| `temp_alert` | `85` | aviso de temperatura da CPU/placa de vídeo (`0` desliga) |
-| `show_ring` / `show_number` | `true` / `false` | círculo de bateria e porcentagem no canto |
-| `badge_corner` | `"direita"` | canto da porcentagem |
-| `glyphs` | `{}` | desenho por aparelho, ex.: `{"dev00000002": "gamer"}` |
-| `hotkey` | `"Ctrl+Alt+K"` | atalho para abrir a janela (`""` desliga) |
-| `auto_pawnio` | `true` | instala o PawnIO sozinho quando estiver como administrador |
-| `check_updates` / `update_repo` | `true` / `""` | procurar versão nova nas Releases (padrão `kleberalv/kcode-pulse`) |
+| Bateria dos periféricos Logitech, perfil ativo e DPI | API local do **G HUB** (`ws://localhost:9010`) | não |
+| Bateria Bluetooth (qualquer marca) | Windows (`DEVPKEY_Bluetooth_Battery`) | não |
+| Placa de vídeo NVIDIA | `nvml.dll` do driver da NVIDIA | não |
+| Uso da CPU, memória, rede, discos | API do Windows e psutil | não |
+| Temperatura, tensão e consumo da CPU, fans, placa-mãe, SSDs | [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) + driver PawnIO | **sim** |
 
-O log fica em `%LOCALAPPDATA%\KCodePulse\kcode-pulse.log`. Um arquivo vazio chamado `debug` nessa pasta liga o log
-detalhado.
+Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ## Desenvolvimento
 
 | Camada | Tecnologias |
 |---|---|
 | **App** | Python 3.10+, pystray (bandeja), Pillow (ícones), websocket-client (G HUB), pywebview + WebView2 (janela) |
-| **Sensores** | ctypes (Windows e NVML), LibreHardwareMonitor via `HardwareMonitor` / pythonnet |
+| **Sensores** | ctypes (Windows e NVML), psutil, LibreHardwareMonitor via `HardwareMonitor` / pythonnet |
 | **Interface** | HTML, CSS e JavaScript sem framework (`src/kcode_pulse/ui`) |
 | **Qualidade** | pytest (com G HUB e pystray de mentira), Ruff |
-| **Infraestrutura** | Docker (testes, lint, prévia), GitHub Actions (Ubuntu e Windows) |
+| **Entrega** | PyInstaller, Inno Setup, Docker (testes), GitHub Actions |
+
+### Rodar pelo código
+
+```bat
+git clone https://github.com/kleberalv/kcode-pulse.git
+cd kcode-pulse
+scripts\instalar.bat
+```
+
+Depois, dois cliques em `iniciar.pyw`.
+
+### Testes e lint
 
 ```bash
-docker compose run --rm testes   # testes
-docker compose run --rm lint     # ruff
+docker compose run --rm testes   # pytest
+docker compose run --rm lint     # Ruff
 docker compose run --rm previa   # gera docs/icones-tema-escuro.png
 ```
 
-Sem Docker: `pip install -r requirements-dev.txt` e `python -m pytest`.
+Sem Docker: `pip install -r requirements-dev.txt`, `python -m pytest` e `python -m ruff check .`.
 
-**Executável e instalador (Windows):** `scripts\build.bat` gera `dist\KCode Pulse\KCode Pulse.exe`
-(PyInstaller, `packaging/kcode-pulse.spec`) e, se o [Inno Setup](https://jrsoftware.org/isinfo.php) estiver
-instalado, o instalador (`packaging/installer.iss`).
+### Executável e instalador
 
-### Fluxo do repositório (padrão KCode)
+`scripts\build.bat` gera `dist\KCode Pulse\KCode Pulse.exe` (PyInstaller, `packaging/kcode-pulse.spec`) e, com o
+[Inno Setup](https://jrsoftware.org/isinfo.php) instalado, o instalador (`packaging/installer.iss`).
+
+### Fluxo do repositório
 
 - Branches: `develop` → `staging` → `main`. Trabalho novo em `feat/...` ou `fix/...`, com PR para a `develop`.
-- Commits no formato `tipo(escopo): descrição` em português (`feat`, `fix`, `docs`, `chore`, `ci`, `deps`, `style`,
-  `perf`).
-- **CI:** os testes (Ruff + pytest, no Windows e no Linux) rodam no PR para a `main`; antes dos outros PRs, rode
-  `docker compose run --rm testes` na máquina.
+- Commits no formato `tipo(escopo): descrição`, em português (`feat`, `fix`, `docs`, `chore`, `ci`, `build`, `deps`).
+- **CI:** Ruff e pytest, no Windows e no Linux, no PR para a `main`. Antes dos outros PRs, rode os testes na máquina.
 - **Versão:** suba a versão em `pyproject.toml`, `src/kcode_pulse/__init__.py` e `packaging/installer.iss`, escreva a
-  seção `## [vX.Y.Z]` no CHANGELOG e crie a tag `vX.Y.Z` na `main`. O workflow `versao.yml` confere tudo, testa, gera
-  o instalador e o zip portátil e publica a Release com o trecho do CHANGELOG.
-- **Dependabot:** mensal, com as atualizações pequenas agrupadas (`.github/scripts/subir-versao.py` sobe a versão de
-  correção).
-
-Detalhes em [Arquitetura](docs/ARQUITETURA.md) e o histórico em [CHANGELOG](CHANGELOG.md).
+  seção `## [vX.Y.Z]` no [CHANGELOG](CHANGELOG.md) e crie a tag `vX.Y.Z` na `main`. O workflow `versao.yml` confere,
+  testa, gera o instalador e o zip portátil e publica a Release com o trecho do CHANGELOG.
+- **Dependabot:** mensal, com as atualizações pequenas num PR só.
 
 ## Créditos e licença
 
-MIT. O estilo dos ícones da bandeja e os desenhos dos aparelhos vêm do
+Licença [MIT](LICENSE). O estilo dos ícones e os desenhos dos aparelhos vêm do
 [Halo Battery](https://github.com/HeyOkay/HaloBattery) (MIT), que usa ícones [Lucide](https://lucide.dev) (ISC);
 licenças em [`docs/licencas`](docs/licencas). Sensores pelo
-[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL 2.0).
-Não é um produto da Logitech; "Logitech" e "G HUB" são marcas da Logitech.
+[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL 2.0) e driver
+[PawnIO](https://pawnio.eu/).
+
+Não é um produto da Logitech. "Logitech" e "G HUB" são marcas da Logitech.
