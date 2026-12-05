@@ -1,19 +1,24 @@
 # Arquitetura
 
 ```
-iniciar.pyw ─► kcode_pulse.__main__   (uma cópia só; uma nova pede para a antiga fechar)
-                 ├─ settings.py    config.json, pastas, tema da barra de tarefas
-                 ├─ ghub.py        GHubClient (WebSocket do G HUB) ─► DeviceRegistry ──┐
-                 ├─ bluetooth.py   BluetoothSource (bateria Bluetooth do Windows) ─────┤
-                 ├─ sensors.py     SensorHub ◄─ Windows · NVIDIA · LibreHardwareMonitor ┤
-                 ├─ tray.py        TrayManager: periféricos e sensores fixados ◄────────┘
-                 │     ├─ icons.py   anel + desenho (Pillow), medidor dos sensores
-                 │     └─ brand.py   logo
-                 ├─ panel.py       Panel (pywebview, thread principal) + Api (chamada pelo JS)
-                 │     └─ ui/       index.html · style.css · app.js
-                 └─ startup.py     abrir junto com o Windows (atalho ou tarefa agendada)
+iniciar.pyw / KCode Pulse.exe
+  └─ kcode_pulse.__main__   argumentos, log, administrador
+       ├─ instancia.py      uma cópia só (uma nova pede para a antiga fechar; a mesma versão só mostra a janela)
+       └─ app.py            App: monta as peças, liga quem avisa a quem escuta e controla o ciclo de vida
+            ├─ settings.py    config.json, pastas, tema da barra de tarefas
+            ├─ ghub.py        GHubClient (WebSocket do G HUB) ─► DeviceRegistry ──┐
+            ├─ bluetooth.py   BluetoothSource (bateria Bluetooth do Windows) ─────┤
+            │     └─ apple.py   AirPods/Beats pelo anúncio BLE da Apple            │
+            ├─ sensors.py     SensorHub ◄─ Windows · NVIDIA · LibreHardwareMonitor ┤
+            ├─ tray.py        TrayManager: periféricos e sensores fixados ◄────────┘
+            │     ├─ icons.py   anel + desenho (Pillow), medidor dos sensores
+            │     └─ brand.py   logo
+            ├─ panel.py       Panel (pywebview, thread principal) + Api (chamada pelo JS)
+            │     └─ ui/       index.html · style.css · js/ (base, periféricos, sistema, histórico,
+            │                  configurações, principal)
+            ├─ history.py · hotkey.py · drivers.py (PawnIO) · updates.py (atualização)
+            └─ startup.py     abrir junto com o Windows (atalho ou tarefa agendada)
 ```
-
 ## Threads
 
 | Thread | O que faz |
@@ -42,6 +47,9 @@ A janela pede o estado a cada 1,5 s (`window.pywebview.api.state()`).
 | `drivers.py` | detecta e instala o PawnIO pelo winget | `test_sensors.py` |
 | `startup.py` | atalho na pasta Inicializar ou tarefa agendada elevada | — |
 | `brand.py` | logo em PNG/ICO e SVG | — |
+| `app.py` | `App`: monta e conecta as peças, `boot`, `run` e `stop` | `test_v060.py` |
+| `instancia.py` | cópia única e os eventos entre cópias (mostrar a janela, assumir o lugar) | — |
+| `arquivos.py` | abre o log e as configurações no programa padrão | — |
 
 ## API local do G HUB
 
