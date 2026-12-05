@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCode Pulse</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" id="logo"></span>
+    <div>
+      <h1>KCode Pulse</h1>
+      <p class="sub" id="version"></p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="overview" role="tab" aria-selected="true">Visão geral</button>
+    <button class="tab" data-tab="history" role="tab" aria-selected="false">Histórico</button>
+    <button class="tab" data-tab="settings" role="tab" aria-selected="false">Configurações</button>
+  </nav>
+  <div class="chip" id="ghub-chip"><span class="dot"></span><span id="ghub-text">G HUB</span></div>
+</header>
+
+<main>
+  <section id="tab-overview" class="view">
+    <div id="update-banner"></div>
+    <div class="section-head">
+      <h2>Periféricos</h2>
+      <button class="ghost" id="btn-refresh" title="Pedir a bateria ao G HUB agora">Atualizar</button>
+    </div>
+    <div class="grid devices" id="devices"></div>
+
+    <div class="section-head">
+      <h2>Sistema</h2>
+      <span class="hint">Clique no <span class="pin-inline"></span> para fixar um valor perto do relógio.</span>
+    </div>
+    <div id="notices"></div>
+    <div class="summary" id="summary"></div>
+    <div class="system" id="system"></div>
+  </section>
+
+  <section id="tab-history" class="view hidden">
+    <div class="history">
+      <aside class="card hist-list" id="hist-list"></aside>
+      <div class="card hist-main">
+        <div class="hist-head">
+          <div><h3 id="hist-title">Escolha uma série</h3><p class="sub" id="hist-sub"></p></div>
+          <div class="seg" id="hist-range"></div>
+        </div>
+        <div id="hist-chart" class="hist-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="view hidden">
+    <div class="settings">
+      <div class="card setting-card">
+        <h3>Bandeja</h3>
+        <label class="row">
+          <span><b>Círculo de bateria</b><small>Em volta do desenho: verde carregado, amarelo na metade, vermelho perto de acabar, azul carregando.</small></span>
+          <input type="checkbox" class="switch" id="set-show_ring">
+        </label>
+        <label class="row">
+          <span><b>Número da porcentagem</b><small>A porcentagem pequena num canto do ícone.</small></span>
+          <input type="checkbox" class="switch" id="set-show_number">
+        </label>
+        <label class="row" id="row-corner">
+          <span><b>Canto da porcentagem</b><small>Onde fica o número no ícone.</small></span>
+          <select id="set-badge_corner">
+            <option value="direita">Inferior direito</option>
+            <option value="esquerda">Inferior esquerdo</option>
+          </select>
+        </label>
+        <label class="row">
+          <span><b>Bateria baixa</b><small>A partir de quanto fica vermelho e chega o aviso.</small></span>
+          <span class="range"><input type="range" id="set-low_threshold" min="5" max="50" step="5"><output id="out-low"></output></span>
+        </label>
+        <label class="row">
+          <span><b>Cor dos ícones</b><small>Automático segue o tema da barra de tarefas.</small></span>
+          <select id="set-theme">
+            <option value="auto">Automático</option>
+            <option value="dark">Claros (barra escura)</option>
+            <option value="light">Escuros (barra clara)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="card setting-card">
+        <h3>Avisos</h3>
+        <label class="row">
+          <span><b>Bateria baixa</b><small>Notificação do Windows quando um periférico precisa carregar.</small></span>
+          <input type="checkbox" class="switch" id="set-notify_low">
+        </label>
+        <label class="row">
+          <span><b>Carga completa</b><small>Notificação quando termina de carregar.</small></span>
+          <input type="checkbox" class="switch" id="set-notify_full">
+        </label>
+      </div>
+
+      <div class="card setting-card">
+        <h3>Sensores avançados</h3>
+        <div class="row">
+          <span><b>Driver PawnIO</b><small id="pawnio-note">Necessário para a temperatura da CPU, tensões e fans.</small></span>
+          <button class="primary" id="btn-pawnio">Instalar</button>
+        </div>
+        <div class="row">
+          <span><b>Modo administrador</b><small id="admin-note"></small></span>
+          <button class="ghost" id="btn-admin">Abrir como administrador</button>
+        </div>
+        <label class="row">
+          <span><b>Sempre abrir como administrador</b><small>O Windows pede confirmação só na primeira vez; depois abre direto, inclusive ao ligar o PC.</small></span>
+          <input type="checkbox" class="switch" id="set-always_admin">
+        </label>
+        <label class="row">
+          <span><b>Instalar o PawnIO sozinho</b><small>Quando o app estiver como administrador e o driver faltar.</small></span>
+          <input type="checkbox" class="switch" id="set-auto_pawnio">
+        </label>
+        <label class="row">
+          <span><b>Aviso de temperatura</b><small>Notifica quando a CPU ou a placa de vídeo passa disso.</small></span>
+          <span class="range"><input type="range" id="set-temp_alert" min="0" max="100" step="5"><output id="out-temp"></output></span>
+        </label>
+      </div>
+
+      <div class="card setting-card">
+        <h3>Inicialização</h3>
+        <label class="row">
+          <span><b>Abrir junto com o Windows</b><small id="startup-note">Os ícones aparecem perto do relógio assim que o computador liga.</small></span>
+          <input type="checkbox" class="switch" id="startup">
+        </label>
+        <label class="row">
+          <span><b>Atalho para abrir</b><small id="hotkey-note">Abre esta janela de qualquer lugar.</small></span>
+          <select id="set-hotkey"></select>
+        </label>
+        <label class="row">
+          <span><b>Procurar atualizações</b><small>Uma vez por dia, nas releases do GitHub.</small></span>
+          <input type="checkbox" class="switch" id="set-check_updates">
+        </label>
+      </div>
+
+      <div class="card setting-card wide">
+        <h3>Desenhos dos periféricos</h3>
+        <p class="card-note">Escolha o desenho de cada periférico na bandeja.</p>
+        <div id="glyph-list" class="glyph-list"></div>
+      </div>
+
+      <div class="card setting-card wide">
+        <h3>Na bandeja</h3>
+        <p class="card-note">Escolha o que aparece perto do relógio. Desligado, continua aparecendo aqui na janela.</p>
+        <div id="tray-list" class="tray-list"></div>
+      </div>
+
+      <div class="card setting-card">
+        <h3>Fontes de periféricos</h3>
+        <div id="sources-list"></div>
+        <p class="card-note">Razer, Corsair, SteelSeries e HyperX não deixam outros programas lerem a bateria pelos
+          receptores deles; quando conectados por Bluetooth, aparecem pela fonte do Windows.</p>
+      </div>
+
+      <div class="card setting-card">
+        <h3>Diagnóstico</h3>
+        <div class="row"><span><b>Arquivo de log</b><small>O que o app fez, para investigar problemas.</small></span><button class="ghost" id="btn-log">Abrir log</button></div>
+        <div class="row"><span><b>Configurações avançadas</b><small>O arquivo config.json (nomes curtos, intervalos).</small></span><button class="ghost" id="btn-config">Abrir arquivo</button></div>
+        <div id="providers" class="providers"></div>
+        <div class="row"><span><b>Fechar o KCode Pulse</b><small>Sai do app (some da bandeja até abrir de novo).</small></span><button class="ghost" id="btn-quit">Fechar</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<template id="tpl-device">
+  <article class="card device">
+    <div class="ring-wrap"><svg class="ring" viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44"/></svg><span class="glyph"></span></div>
+    <div class="info">
+      <h3 class="name"></h3>
+      <p class="pct"></p>
+      <p class="state"></p>
+    </div>
+    <button class="icon-btn hide-btn" title="Ocultar da bandeja"></button>
+  </article>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
