@@ -2,6 +2,29 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## [v0.6.0] — 2026-12-05
+
+### Adicionado
+
+- **Atualizar pelo próprio app:** em Configurações → Atualizações, **Procurar agora** e, com versão nova,
+  **Atualizar agora**: baixa o instalador da Release, confere o SHA-256 (publicado na Release), instala em silêncio
+  e abre de novo. Na cópia portátil, o botão abre a página para baixar.
+- **AirPods e fones Beats:** a bateria (de cada fone e do estojo) vem dos anúncios Bluetooth da Apple, já que o
+  Windows não a lê. Só vale sinal forte, para não pegar os AirPods de outra pessoa por perto.
+- **Tema claro e escuro** na janela: automático (segue o Windows), escuro ou claro.
+- Aparelho Bluetooth conectado que não informa a bateria aparece na janela com esse aviso, em vez de sumir.
+
+### Corrigido
+
+- **Ícones da bandeja se moviam todos juntos** ao arrastar um para perto do relógio, e a posição se perdia ao
+  reiniciar. Agora cada ícone tem identidade própria no Windows: move um por um e volta ao mesmo lugar no boot.
+- **Bateria presa em "lendo" depois de ligar o PC:** a leitura que chegava enquanto o ícone ainda era criado se
+  perdia; agora o ícone confere e troca para o desenho certo assim que aparece.
+- **Fones Bluetooth como os da JBL** não apareciam: a bateria deles fica num nó filho do Windows ("Hands-Free"),
+  que agora também é lido.
+- **"Abrir configurações"** no menu do ícone abria o arquivo `config.json`; agora abre a janela na aba
+  Configurações.
+
 ## [v0.5.0] — 2026-12-04
 
 ### Adicionado

@@ -25,15 +25,18 @@
   carga. Passe o mouse para ver a porcentagem, o tempo restante e o DPI do mouse.
 - **Funciona com o fone também:** lê pelo **Logitech G HUB** tudo o que ele mostra, inclusive fones como o G522, que
   outros apps não reconhecem. Aparelhos **Bluetooth de qualquer marca** (fones, controles, mouses) entram pela bateria
-  que o Windows informa.
+  que o Windows informa, e os **AirPods e fones Beats** pelo sinal Bluetooth da Apple (cada fone e o estojo).
 - **Sensores do PC:** temperatura, uso, clock, consumo e tensão da CPU; temperatura, uso, fan, memória e consumo da
   placa de vídeo; memória RAM; fans; temperaturas da placa-mãe e dos SSDs; espaço dos discos; rede.
 - **Você escolhe o que vai para a bandeja:** periféricos e sensores (por exemplo, a temperatura da CPU como um ícone
   com o número).
 - **Histórico:** mini gráficos e uma aba com o gráfico da bateria (até 7 dias) e dos sensores.
 - **Avisos** de bateria baixa, carga completa e temperatura alta.
-- **Do seu jeito:** círculo, número ou os dois; vários desenhos para cada aparelho; atalho de teclado (Ctrl+Alt+K).
-- **Abre com o Windows**, já como administrador e sem pedir confirmação a cada boot.
+- **Do seu jeito:** círculo, número ou os dois; vários desenhos para cada aparelho; tema claro ou escuro; atalho de
+  teclado (Ctrl+Alt+K).
+- **Abre com o Windows**, já como administrador e sem pedir confirmação a cada boot, com cada ícone no lugar onde
+  você deixou.
+- **Atualiza sozinho:** avisa quando sai versão nova e instala com um clique.
 
 ### Os ícones
 
@@ -70,8 +73,8 @@ Não precisa de Python para usar pelo instalador.
    temperatura da CPU e as fans; o Windows pode pedir confirmação).
 4. Ao abrir pela primeira vez, o KCode Pulse pede **uma vez** para rodar como administrador. Aceite: assim ele lê
    todos os sensores e, dali em diante, abre como administrador sozinho, inclusive quando o PC liga.
-5. Os ícones aparecem perto do relógio. Se estiverem escondidos na setinha **`^`**, arraste cada um para a barra de
-   tarefas para ficarem sempre visíveis.
+5. Os ícones aparecem perto do relógio. Se estiverem escondidos na setinha **`^`**, arraste para a barra de tarefas
+   os que você quer sempre visíveis; cada um se move sozinho, e o Windows lembra o lugar depois de reiniciar.
 
 Prefere sem instalar? Baixe o **`KCodePulse-x.y.z-portatil.zip`**, extraia numa pasta e abra o `KCode Pulse.exe`.
 
@@ -79,8 +82,11 @@ Prefere sem instalar? Baixe o **`KCodePulse-x.y.z-portatil.zip`**, extraia numa 
 
 - **Clique em um ícone** (ou aperte **Ctrl+Alt+K**) para abrir a janela. Fechar a janela só a esconde; o app continua
   na bandeja.
-- **Configurações:** círculo e/ou número, cores, desenho de cada aparelho, o que aparece na bandeja, avisos, atalho e
-  abrir com o Windows.
+- **Configurações** (pela janela ou pelo menu do ícone → **Abrir configurações**): tema, círculo e/ou número, cores,
+  desenho de cada aparelho, o que aparece na bandeja, avisos, atalho, abrir com o Windows e atualizações.
+- **Atualizar:** quando sai versão nova, aparece um aviso no topo da janela; clique em **Atualizar agora**. O app
+  baixa, confere e instala sozinho, e abre de novo. Para procurar na hora: Configurações → Atualizações →
+  **Procurar agora**.
 - **Sair:** botão direito em um ícone → **Sair**, ou Configurações → **Fechar**.
 - **Desinstalar:** Configurações do Windows → Aplicativos → **KCode Pulse** → Desinstalar.
 
@@ -92,8 +98,19 @@ Prefere sem instalar? Baixe o **`KCodePulse-x.y.z-portatil.zip`**, extraia numa 
 - O **G HUB precisa estar aberto** e mostrando o aparelho. Se o G HUB fechar, o KCode Pulse espera e reconecta sozinho.
 - Ícone apagado com "desligado ou dormindo" é normal: o aparelho está desligado ou entrou em economia de energia
   (teclados e mouses sem fio dormem depois de alguns minutos parados). Mexa nele e a bateria volta em segundos.
-- Aparelhos Bluetooth aparecem só se o Windows informar a bateria deles (Configurações do Windows → Bluetooth e
-  dispositivos).
+- Aparelhos Bluetooth conectados aparecem na janela. Se o próprio aparelho não manda a bateria para o Windows, o card
+  diz "o aparelho não informa a bateria", e ele não ganha ícone na bandeja. Dá para conferir em Configurações do
+  Windows → Bluetooth e dispositivos: se lá também não aparece a porcentagem, nenhum programa consegue lê-la.
+</details>
+
+<details>
+<summary><b>AirPods ou Beats sem bateria</b></summary>
+
+O Windows não lê a bateria dos AirPods. O KCode Pulse escuta o sinal que eles mesmos transmitem, então:
+
+- Deixe os fones perto do PC (o app ignora sinal fraco, para não pegar os AirPods de outra pessoa).
+- Abra o estojo ou use os fones por alguns segundos; a bateria aparece em até um minuto.
+- O PC precisa de Bluetooth 4.0 ou mais novo (quase todos os notebooks).
 </details>
 
 <details>
@@ -110,8 +127,9 @@ Algumas placas-mãe não informam as fans ao Windows; nesse caso elas não apare
 <details>
 <summary><b>Os ícones estão na setinha ^ e não perto do relógio</b></summary>
 
-O Windows decide onde ícones novos aparecem. Abra a setinha `^` e arraste os ícones do KCode Pulse para a barra de
-tarefas; ele lembra a posição.
+O Windows decide onde ícones novos aparecem. Abra a setinha `^` e arraste para a barra de tarefas os ícones que você
+quer sempre visíveis, um por um. O Windows lembra a posição de cada um, inclusive depois de reiniciar. No Windows 11
+também dá em Configurações → Personalização → Barra de tarefas → Outros ícones da bandeja do sistema.
 </details>
 
 <details>
@@ -139,7 +157,8 @@ está todo aqui e o instalador é gerado pelo GitHub Actions a partir dele ([wor
 
 O KCode Pulse não envia nada para lugar nenhum. Ele conversa só com o G HUB e com o Windows do seu computador, e uma
 vez por dia consulta as [Releases](https://github.com/kleberalv/kcode-pulse/releases) do GitHub para avisar se há
-versão nova (dá para desligar em Configurações).
+versão nova (dá para desligar em Configurações). Só baixa o instalador quando você clica em **Atualizar agora**, e
+confere o SHA-256 dele antes de rodar.
 
 ### Encontrou um problema?
 
@@ -151,7 +170,8 @@ periféricos que você usa, e anexe o log.
 | O quê | De onde vem | Precisa de administrador? |
 |---|---|---|
 | Bateria dos periféricos Logitech, perfil ativo e DPI | API local do **G HUB** (`ws://localhost:9010`) | não |
-| Bateria Bluetooth (qualquer marca) | Windows (`DEVPKEY_Bluetooth_Battery`) | não |
+| Bateria Bluetooth (qualquer marca) | Windows (`DEVPKEY_Bluetooth_Battery`, no aparelho ou no nó Hands-Free) | não |
+| Bateria dos AirPods e Beats | Anúncio Bluetooth LE da Apple, pelo [bleak](https://github.com/hbldh/bleak) | não |
 | Placa de vídeo NVIDIA | `nvml.dll` do driver da NVIDIA | não |
 | Uso da CPU, memória, rede, discos | API do Windows e psutil | não |
 | Temperatura, tensão e consumo da CPU, fans, placa-mãe, SSDs | [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) + driver PawnIO | **sim** |
@@ -163,7 +183,7 @@ Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 | Camada | Tecnologias |
 |---|---|
 | **App** | Python 3.10+, pystray (bandeja), Pillow (ícones), websocket-client (G HUB), pywebview + WebView2 (janela) |
-| **Sensores** | ctypes (Windows e NVML), psutil, LibreHardwareMonitor via `HardwareMonitor` / pythonnet |
+| **Sensores** | ctypes (Windows e NVML), psutil, LibreHardwareMonitor via `HardwareMonitor` / pythonnet, bleak (BLE) |
 | **Interface** | HTML, CSS e JavaScript sem framework (`src/kcode_pulse/ui`) |
 | **Qualidade** | pytest (com G HUB e pystray de mentira), Ruff |
 | **Entrega** | PyInstaller, Inno Setup, Docker (testes), GitHub Actions |
@@ -200,7 +220,8 @@ Sem Docker: `pip install -r requirements-dev.txt`, `python -m pytest` e `python 
 - **CI:** Ruff e pytest, no Windows e no Linux, no PR para a `main`. Antes dos outros PRs, rode os testes na máquina.
 - **Versão:** suba a versão em `pyproject.toml`, `src/kcode_pulse/__init__.py` e `packaging/installer.iss`, escreva a
   seção `## [vX.Y.Z]` no [CHANGELOG](CHANGELOG.md) e crie a tag `vX.Y.Z` na `main`. O workflow `versao.yml` confere,
-  testa, gera o instalador e o zip portátil e publica a Release com o trecho do CHANGELOG.
+  testa, gera o instalador, o zip portátil e o `SHA256SUMS.txt` (que o app usa para conferir a atualização) e publica
+  a Release com o trecho do CHANGELOG.
 - **Dependabot:** mensal, com as atualizações pequenas num PR só.
 
 ## Créditos e licença

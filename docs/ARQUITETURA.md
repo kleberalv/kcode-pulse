@@ -34,9 +34,11 @@ A janela pede o estado a cada 1,5 s (`window.pywebview.api.state()`).
 | `ghub.py` | pedidos e respostas do G HUB (funções puras), estado dos aparelhos, conexão | `test_ghub.py`, `test_client.py` |
 | `sensors.py` | `Reading`, fontes de sensores e o `SensorHub` | `test_sensors.py` |
 | `icons.py` | anel de bateria, desenho do aparelho por tamanho, medidor dos sensores | `test_icons.py` |
-| `tray.py` | ícones, menus, avisos, fixar/desafixar | `test_tray.py` |
+| `tray.py` | ícones (cada um com GUID fixo, para o Windows mover e lembrar um por um), menus, avisos, fixar/desafixar | `test_tray.py`, `test_v060.py` |
 | `panel.py` | janela e ponte com o JavaScript | `test_panel.py` |
-| `bluetooth.py` | bateria de aparelhos Bluetooth de qualquer marca (PowerShell / PnP) | `test_bluetooth.py` |
+| `bluetooth.py` | bateria de aparelhos Bluetooth de qualquer marca (PowerShell / PnP, nós juntados pelo `ContainerId`) | `test_bluetooth.py`, `test_v060.py` |
+| `apple.py` | bateria dos AirPods/Beats pelo anúncio BLE da Apple (bleak), só com sinal forte | `test_v060.py` |
+| `updates.py` | procura a Release nova, baixa o instalador, confere o SHA-256 e instala em silêncio | `test_extras.py`, `test_v060.py` |
 | `drivers.py` | detecta e instala o PawnIO pelo winget | `test_sensors.py` |
 | `startup.py` | atalho na pasta Inicializar ou tarefa agendada elevada | — |
 | `brand.py` | logo em PNG/ICO e SVG | — |
