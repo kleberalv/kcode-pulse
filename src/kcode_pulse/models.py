@@ -65,6 +65,30 @@ class Device:
         return f"{self.name} — {status}"[:127]
 
 
+#: a partir daqui a bateria conta como cheia. Muitos aparelhos nunca informam 100%: o G522 para em 99% e o
+#: G915 X e o G502 X Plus em 98%.
+FULL_AT = 98
+
+#: tipos que a pessoa pode escolher para um aparelho (o G HUB e o Bluetooth às vezes erram ou não sabem)
+KIND_LABELS = {
+    DeviceKind.KEYBOARD: "Teclado",
+    DeviceKind.MOUSE: "Mouse",
+    DeviceKind.HEADSET: "Fone",
+    DeviceKind.OTHER: "Outro (controle, caixa de som...)",
+}
+
+
+def is_full(percentage: int | None) -> bool:
+    return percentage is not None and percentage >= FULL_AT
+
+
+def shown_percentage(percentage: int | None, round_full: bool = True) -> int | None:
+    """Porcentagem para mostrar: cheia (98% ou mais) aparece como 100% se ``round_full``."""
+    if round_full and is_full(percentage):
+        return 100
+    return percentage
+
+
 def level_of(percentage: int | None, low: int = 20) -> str:
     """Classifica a carga em ``ok`` (50% ou mais), ``mid``, ``low`` ou ``unknown``."""
     if percentage is None:

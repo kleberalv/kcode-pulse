@@ -24,6 +24,8 @@ function renderDevices(devices, low) {
       card = $("#tpl-device").content.firstElementChild.cloneNode(true);
       card.dataset.id = d.id;
       $(".hide-btn", card).innerHTML = svg("eyeOff");
+      $(".edit-btn", card).innerHTML = svg("pencil");
+      $(".edit-btn", card).addEventListener("click", () => editDevice(d.id));
       $(".hide-btn", card).addEventListener("click", () => call("hide_device", d.id, true));
       box.querySelector(".empty")?.remove();
       box.appendChild(card);

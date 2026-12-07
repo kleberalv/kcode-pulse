@@ -109,6 +109,10 @@
           <span><b>Carga completa</b><small>Notificação quando termina de carregar.</small></span>
           <input type="checkbox" class="switch" id="set-notify_full">
         </label>
+        <label class="row">
+          <span><b>Cheio aparece como 100%</b><small>Muitos aparelhos param em 98% ou 99% mesmo carregados.</small></span>
+          <input type="checkbox" class="switch" id="set-round_full">
+        </label>
       </div>
 
       <div class="card setting-card">
@@ -160,8 +164,9 @@
       </div>
 
       <div class="card setting-card wide">
-        <h3>Desenhos dos periféricos</h3>
-        <p class="card-note">Escolha o desenho de cada periférico na bandeja.</p>
+        <h3>Seus periféricos</h3>
+        <p class="card-note">Nome, tipo e desenho de cada periférico, só aqui no KCode Pulse (o Windows e o G HUB não
+          mudam). Deixe o nome vazio para voltar ao original; se o tipo estiver errado, escolha o certo.</p>
         <div id="glyph-list" class="glyph-list"></div>
       </div>
 
@@ -197,7 +202,10 @@
       <p class="pct"></p>
       <p class="state"></p>
     </div>
-    <button class="icon-btn hide-btn" title="Ocultar da bandeja"></button>
+    <span class="card-actions">
+      <button class="icon-btn edit-btn" title="Nome, tipo e desenho"></button>
+      <button class="icon-btn hide-btn" title="Ocultar da bandeja"></button>
+    </span>
   </article>
 </template>
 

@@ -2,6 +2,22 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## [v0.7.0] — 2026-12-07
+
+### Adicionado
+
+- **Nome de cada periférico**, só no KCode Pulse (o Windows e o G HUB não mudam): Configurações → Seus
+  periféricos, ou o lápis no card. Nome vazio volta ao original.
+- **Tipo de cada periférico** (teclado, mouse, fone ou outro) para quando o automático errar; os desenhos seguem o
+  tipo escolhido. O reconhecimento de teclados e mouses Bluetooth também melhorou (Keychron, POP Keys, MX
+  Mechanical, Magic Keyboard, MX Vertical...).
+
+### Corrigido
+
+- **Bateria cheia nunca chegava a 100%:** o G522 para em 99% e o G915 X e o G502 X Plus em 98%. Agora 98% ou mais
+  conta como cheio: aparece como 100% (dá para desligar em Configurações → Avisos) e o aviso de carga completa
+  dispara, o que nunca acontecia com esses aparelhos.
+
 ## [v0.6.2] — 2026-12-05
 
 ### Corrigido
