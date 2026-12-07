@@ -32,8 +32,8 @@
   com o número).
 - **Histórico:** mini gráficos e uma aba com o gráfico da bateria (até 7 dias) e dos sensores.
 - **Avisos** de bateria baixa, carga completa e temperatura alta.
-- **Do seu jeito:** círculo, número ou os dois; vários desenhos para cada aparelho; tema claro ou escuro; atalho de
-  teclado (Ctrl+Alt+K).
+- **Do seu jeito:** nome e tipo de cada periférico, círculo, número ou os dois, vários desenhos para cada aparelho,
+  tema claro ou escuro e atalho de teclado (Ctrl+Alt+K).
 - **Abre com o Windows**, já como administrador e sem pedir confirmação a cada boot, com cada ícone no lugar onde
   você deixou.
 - **Atualiza sozinho:** avisa quando sai versão nova e instala com um clique.
@@ -83,7 +83,10 @@ Prefere sem instalar? Baixe o **`KCodePulse-x.y.z-portatil.zip`**, extraia numa 
 - **Clique em um ícone** (ou aperte **Ctrl+Alt+K**) para abrir a janela. Fechar a janela só a esconde; o app continua
   na bandeja.
 - **Configurações** (pela janela ou pelo menu do ícone → **Abrir configurações**): tema, círculo e/ou número, cores,
-  desenho de cada aparelho, o que aparece na bandeja, avisos, atalho, abrir com o Windows e atualizações.
+  nome, tipo e desenho de cada aparelho, o que aparece na bandeja, avisos, atalho, abrir com o Windows e
+  atualizações.
+- **Renomear um aparelho ou corrigir o tipo:** o lápis no card do aparelho, ou Configurações → **Seus periféricos**.
+  Vale só no KCode Pulse; o Windows e o G HUB continuam com o nome deles.
 - **Atualizar:** quando sai versão nova, aparece um aviso no topo da janela; clique em **Atualizar agora**. O app
   baixa, confere e instala sozinho, e abre de novo. Para procurar na hora: Configurações → Atualizações →
   **Procurar agora**.
@@ -101,6 +104,21 @@ Prefere sem instalar? Baixe o **`KCodePulse-x.y.z-portatil.zip`**, extraia numa 
 - Aparelhos Bluetooth conectados aparecem na janela. Se o próprio aparelho não manda a bateria para o Windows, o card
   diz "o aparelho não informa a bateria", e ele não ganha ícone na bandeja. Dá para conferir em Configurações do
   Windows → Bluetooth e dispositivos: se lá também não aparece a porcentagem, nenhum programa consegue lê-la.
+</details>
+
+<details>
+<summary><b>O aparelho aparece com o desenho errado (ex.: teclado como controle)</b></summary>
+
+Alguns aparelhos Bluetooth não dizem ao Windows o que são, e o KCode Pulse adivinha pelo nome. Se errar, escolha o
+tipo certo em Configurações → **Seus periféricos** (ou no lápis do card); os desenhos passam a ser os desse tipo.
+</details>
+
+<details>
+<summary><b>A bateria carregada mostra 98% ou 99%, nunca 100%</b></summary>
+
+É o próprio aparelho: muitos param em 98% ou 99% mesmo carregados (o G522 em 99%; o G915 X e o G502 X Plus em 98%).
+O KCode Pulse mostra 98% ou mais como **100%** e avisa a carga completa. Para ver o número exato, desligue
+Configurações → Avisos → **Cheio aparece como 100%**.
 </details>
 
 <details>
