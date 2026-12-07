@@ -20,6 +20,7 @@ from .arquivos import open_path
 from .brand import LOGO_SVG
 from .drivers import PawnIOInstaller
 from .ghub import DeviceRegistry
+from .models import KIND_LABELS, DeviceKind, shown_percentage
 from .sensors import SensorHub, is_admin
 from .settings import Settings, config_dir, data_dir
 
@@ -41,6 +42,7 @@ _EDITABLE = {
     "auto_pawnio": bool,
     "always_admin": bool,
     "check_updates": bool,
+    "round_full": bool,
 }
 
 
@@ -93,14 +95,17 @@ class Api:
         connected, status = self._ghub()
         snap = self._sensors.snapshot()
         names = self._settings.names
+        kinds = self._settings.kinds
         devices = []
         for d in self._registry.snapshot():
             devices.append(
                 {
                     "id": d.device_id,
                     "name": names.get(d.device_id) or d.name,
-                    "kind": d.kind.value,
-                    "percentage": d.percentage,
+                    "original_name": d.name,  # como o G HUB/Windows chama (aparece quando o nome volta ao padrão)
+                    "kind": kinds.get(d.device_id) or d.kind.value,
+                    "kind_auto": d.kind.value,
+                    "percentage": shown_percentage(d.percentage, self._settings.round_full),
                     "charging": d.charging,
                     "online": d.online,
                     "hours_left": d.hours_left,
@@ -121,6 +126,7 @@ class Api:
             self._startup_cache = startup.status() if sys.platform == "win32" else {"enabled": False, "elevated": False}
             self._startup_at = now
         return {
+            "kinds": [{"id": k.value, "name": label} for k, label in KIND_LABELS.items()],
             "app": {"name": APP_NAME, "version": __version__, "logo": LOGO_SVG},
             "ghub": {"connected": connected, "status": status, "profile": self._profile()},
             "devices": devices,
@@ -205,12 +211,49 @@ class Api:
         seconds = max(60.0, min(float(seconds), 7 * 24 * 3600.0))
         return {"points": self._history.series(str(key), seconds)}
 
+    def _kind_of(self, device_id: str) -> DeviceKind | None:
+        dev = next((d for d in self._registry.snapshot() if d.device_id == device_id), None)
+        if dev is None:
+            return None
+        try:
+            return DeviceKind(self._settings.kinds.get(device_id) or dev.kind.value)
+        except ValueError:
+            return dev.kind
+
     def set_glyph(self, device_id: str, variant: str) -> dict:
         from . import glyphs
 
-        dev = next((d for d in self._registry.snapshot() if d.device_id == device_id), None)
-        if dev is not None:
-            self._settings.glyphs[device_id] = glyphs.normalize(dev.kind, str(variant))
+        kind = self._kind_of(device_id)
+        if kind is not None:
+            self._settings.glyphs[device_id] = glyphs.normalize(kind, str(variant))
+            self._settings.save()
+            self._changed()
+        return self.state()
+
+    def set_name(self, device_id: str, name: str) -> dict:
+        """Nome só no KCode Pulse; vazio volta ao nome que o G HUB/Windows informa."""
+        device_id = str(device_id)
+        name = " ".join(str(name or "").split())[:40]
+        if self._kind_of(device_id) is not None:
+            if name:
+                self._settings.names[device_id] = name
+            else:
+                self._settings.names.pop(device_id, None)
+            self._settings.save()
+            self._changed()
+        return self.state()
+
+    def set_kind(self, device_id: str, kind: str) -> dict:
+        """Tipo escolhido (muda os desenhos); "auto" volta ao que o G HUB/Windows informa."""
+        device_id = str(device_id)
+        kind = str(kind or "auto")
+        valid = {k.value for k in DeviceKind}
+        if self._kind_of(device_id) is not None and (kind == "auto" or kind in valid):
+            if kind == "auto":
+                self._settings.kinds.pop(device_id, None)
+            else:
+                self._settings.kinds[device_id] = kind
+            self._settings.glyphs.pop(device_id, None)  # o desenho do tipo antigo não serve mais
             self._settings.save()
             self._changed()
         return self.state()

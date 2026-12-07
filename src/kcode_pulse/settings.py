@@ -48,12 +48,16 @@ class Settings:
     glyphs: dict[str, str] = field(default_factory=dict)
     #: avisa (notificação do Windows) quando um aparelho chega no nível baixo
     notify_low: bool = True
-    #: avisa quando termina de carregar (100%)
+    #: avisa quando termina de carregar (98% ou mais carregando)
     notify_full: bool = True
     #: ids do G HUB de aparelhos que não devem aparecer na bandeja
     hidden: list[str] = field(default_factory=list)
-    #: nomes curtos por id do G HUB (ex.: {"dev00000003": "Fone"})
+    #: nomes escolhidos por aparelho, só no KCode Pulse (ex.: {"dev00000003": "Fone"})
     names: dict[str, str] = field(default_factory=dict)
+    #: tipo escolhido por aparelho, quando o automático erra ("keyboard", "mouse", "headset", "other")
+    kinds: dict[str, str] = field(default_factory=dict)
+    #: bateria cheia (98% ou mais) aparece como 100%; muitos aparelhos nunca informam 100%
+    round_full: bool = True
     #: de quantos em quantos segundos pede a bateria de novo ao G HUB
     refresh_seconds: int = 120
     #: sensores do PC fixados na bandeja (ids como "gpu.temp", "cpu.load")

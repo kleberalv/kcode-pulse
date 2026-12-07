@@ -10,7 +10,7 @@ function renderSettings(s) {
     const el = $(`#set-${key}`);
     if (document.activeElement !== el) el.value = s.settings[key];
   }
-  for (const key of ["notify_low", "notify_full", "auto_pawnio", "check_updates", "always_admin", "show_ring", "show_number"]) $(`#set-${key}`).checked = !!s.settings[key];
+  for (const key of ["notify_low", "notify_full", "auto_pawnio", "check_updates", "always_admin", "show_ring", "show_number", "round_full"]) $(`#set-${key}`).checked = !!s.settings[key];
   $("#row-corner").style.display = s.settings.show_number ? "" : "none";
   const hk = $("#set-hotkey");
   if (hk.options.length !== s.hotkey.choices.length) {
@@ -56,14 +56,28 @@ async function renderGlyphs(s) {
     catalog = await api.glyph_catalog();
   }
   const box = $("#glyph-list");
+  const kinds = s.kinds || [];
   const rows = s.devices.map((d) => {
     const opts = (catalog[d.kind] || catalog.other || [])
       .map((o) => `<button class="glyph-opt ${o.id === d.glyph ? "on" : ""}" title="${esc(o.name)}" data-glyph="${esc(o.id)}" data-dev="${esc(d.id)}">
         <img alt="" src="data:image/png;base64,${o.png}"></button>`)
       .join("");
-    return `<div class="glyph-row"><span class="gname">${esc(d.name)}</span><span class="glyph-opts">${opts}</span></div>`;
+    const auto = kinds.find((k) => k.id === d.kind_auto);
+    const kindOpts = [`<option value="auto" ${d.kind === d.kind_auto ? "selected" : ""}>Automático (${esc(auto ? auto.name : d.kind_auto)})</option>`]
+      .concat(kinds.map((k) => `<option value="${esc(k.id)}" ${d.kind !== d.kind_auto && k.id === d.kind ? "selected" : ""}>${esc(k.name)}</option>`))
+      .join("");
+    const custom = d.name !== d.original_name;
+    return `<div class="glyph-row" data-row="${esc(d.id)}">
+      <span class="gedit">
+        <input class="gname-in" id="nm-${esc(d.id)}" data-name-dev="${esc(d.id)}" maxlength="40" value="${esc(custom ? d.name : "")}"
+          placeholder="${esc(d.original_name)}" title="Nome no KCode Pulse (vazio = ${esc(d.original_name)})">
+        <select class="gkind" data-kind-dev="${esc(d.id)}" title="Tipo do aparelho">${kindOpts}</select>
+      </span>
+      <span class="glyph-opts">${opts}</span></div>`;
   });
   const html = rows.join("") || `<p class="card-note">Nenhum periférico encontrado ainda.</p>`;
+  // não redesenha enquanto a pessoa digita um nome (perderia o que está sendo escrito)
+  if (box.contains(document.activeElement) && document.activeElement.matches(".gname-in")) return;
   if (box.dataset.html !== html) {
     box.innerHTML = html;
     box.dataset.html = html;
@@ -137,4 +151,21 @@ function renderSources(s) {
       <span class="st ${src.enabled && src.ok ? "ok" : ""}"><i></i>${esc(src.status)}</span></span>
       <input type="checkbox" class="switch" ${src.enabled ? "checked" : ""}></label>`)
     .join("");
+}
+
+// abre Configurações já no nome do aparelho (botão de lápis no card)
+function editDevice(id) {
+  showTab("settings");
+  const input = document.getElementById(`nm-${id}`);
+  if (!input) return;
+  input.closest(".glyph-row").scrollIntoView({ block: "center", behavior: "smooth" });
+  input.focus();
+  input.select();
+}
+
+function saveName(input) {
+  const dev = input.dataset.nameDev;
+  if (input.dataset.saved === input.value) return;
+  input.dataset.saved = input.value;
+  call("set_name", dev, input.value);
 }
