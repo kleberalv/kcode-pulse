@@ -68,8 +68,36 @@ _HEADSET_WORDS = (
     "flip",
     "charge",
 )
-_MOUSE_WORDS = ("mouse", "mx master", "mx anywhere", "trackball")
-_KEYBOARD_WORDS = ("keyboard", "teclado", "keys", "mx keys", "k380")
+_MOUSE_WORDS = (
+    "mouse",
+    "mx master",
+    "mx anywhere",
+    "trackball",
+    "m720",
+    "m590",
+    "m350",
+    "pebble m",
+    "lift",
+    "mx vertical",
+)
+_KEYBOARD_WORDS = (
+    "keyboard",
+    "teclado",
+    "keys",
+    "mx keys",
+    "mx mechanical",
+    "k380",
+    "k480",
+    "k780",
+    "k860",
+    "keychron",
+    "kb",
+    "rk61",
+    "rk84",
+    "magic keyboard",
+    "pop keys",
+    "craft",
+)
 _CONTROLLER_WORDS = ("controller", "controle", "gamepad", "dualsense", "dualshock", "xbox")
 # nós de serviço/perfil, que não têm o nome do aparelho
 _GENERIC = re.compile(
