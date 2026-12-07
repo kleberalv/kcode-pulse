@@ -169,8 +169,9 @@ h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1.4p
 }
 .icon-btn:hover { background: var(--soft); color: var(--text); }
 .icon-btn svg { width: 16px; height: 16px; }
-.device .hide-btn { opacity: 0; }
-.device:hover .hide-btn { opacity: 1; }
+.device .card-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 2px; }
+.device .card-actions .icon-btn { position: static; opacity: 0; }
+.device:hover .card-actions .icon-btn, .device .card-actions .icon-btn:focus-visible { opacity: 1; }
 
 /* ---------- sistema ---------- */
 .sys { padding: 18px 18px 10px; }
@@ -272,7 +273,13 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .glyph-list { display: grid; gap: 4px; padding-bottom: 12px; }
 .glyph-row { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .glyph-row:first-child { border-top: 0; }
-.glyph-row .gname { width: 210px; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.glyph-row .gedit { display: flex; flex-direction: column; gap: 6px; width: 230px; min-width: 0; }
+.gname-in { width: 100%; font: inherit; font-weight: 600; color: var(--text); background: var(--inset); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 9px; }
+.gname-in::placeholder { color: var(--text); opacity: .85; font-weight: 600; }
+.gname-in:focus { outline: none; border-color: var(--accent); }
+.gkind { font: inherit; font-size: 12px; color: var(--muted); background: var(--inset); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; }
+
 .glyph-opts { display: flex; gap: 6px; flex-wrap: wrap; }
 .glyph-opt { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: #0f1216; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .glyph-opt img { width: 32px; height: 32px; image-rendering: pixelated; }

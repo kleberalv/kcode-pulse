@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import ctypes
 import logging
 import os
@@ -18,7 +19,7 @@ from . import APP_NAME
 from .arquivos import open_path
 from .brand import app_icon_set
 from .icons import render_gauge_set, render_set, save_ico
-from .models import Device, DeviceKind, level_of
+from .models import Device, DeviceKind, is_full, level_of, shown_percentage
 from .sensors import Reading, SensorSnapshot
 from .settings import Settings, config_dir, data_dir, windows_dark_taskbar
 
@@ -175,6 +176,24 @@ class CrispIcon(pystray.Icon):
                 pass
 
 
+def apply_choices(dev: Device, settings: Settings) -> Device:
+    """Aplica o que a pessoa escolheu para o aparelho: nome, tipo e a carga cheia mostrada como 100%.
+
+    Muda a cópia recebida (o registro guarda os dados como o G HUB/Windows informam).
+    """
+    name = settings.names.get(dev.device_id)
+    if name:
+        dev.name = name
+    kind = settings.kinds.get(dev.device_id)
+    if kind:
+        try:
+            dev.kind = DeviceKind(kind)
+        except ValueError:
+            pass
+    dev.percentage = shown_percentage(dev.percentage, settings.round_full)
+    return dev
+
+
 def tray_key(dev: Device) -> str:
     """Chave estável do aparelho para o GUID do ícone.
 
@@ -230,22 +249,23 @@ class TrayManager:
                 self._status_icon.title = f"{APP_NAME} — {text}"[:127]
 
     def update(self, devices: list[Device]) -> None:
+        # guarda como chegou (sem nome/tipo escolhidos) e trabalha em cópias: mudar o nome de volta vale na hora
         self._all_devices = {d.device_id: d for d in devices}
+        devices = [copy.copy(d) for d in devices]
         # aparelho que não informa a bateria (ex.: fone Bluetooth sem esse recurso) fica só na janela
         visible = [
             d
             for d in devices
             if d.device_id not in self.settings.hidden and not (d.extra.get("no_battery") and d.percentage is None)
         ]
+        for dev in visible:
+            dev.extra.setdefault("tray_key", tray_key(dev))  # antes do nome e do tipo escolhidos: o GUID não muda
+            apply_choices(dev, self.settings)
         visible.sort(key=lambda d: (_KIND_ORDER.get(d.kind, 9), d.name))
         with self._lock:
             seen = set()
             for dev in visible:
                 seen.add(dev.device_id)
-                dev.extra.setdefault("tray_key", tray_key(dev))
-                short = self.settings.names.get(dev.device_id)
-                if short:
-                    dev.name = short
                 self._devices[dev.device_id] = dev
                 self._notify_if_needed(dev)
                 icon = self._icons.get(dev.device_id)
@@ -296,7 +316,7 @@ class TrayManager:
         with self._lock:
             self._device_state.clear()
             self._sensor_state.clear()
-        self.update(list(self._devices.values()))
+        self.update(list(self._all_devices.values()))
         self.update_sensors(None)
 
     # --- sensores fixados -----------------------------------------------
@@ -474,7 +494,9 @@ class TrayManager:
         if not dev.online or dev.percentage is None:
             return
         level = (
-            "full" if dev.charging and dev.percentage >= 100 else level_of(dev.percentage, self.settings.low_threshold)
+            "full"
+            if dev.charging and is_full(dev.percentage)
+            else level_of(dev.percentage, self.settings.low_threshold)
         )
         previous = self._last_level.get(dev.device_id)
         self._last_level[dev.device_id] = level
@@ -487,6 +509,6 @@ class TrayManager:
             if level == "low" and self.settings.notify_low and not dev.charging:
                 icon.notify(f"{dev.name}: {dev.percentage}% de bateria. Hora de carregar.", APP_NAME)
             elif level == "full" and self.settings.notify_full:
-                icon.notify(f"{dev.name}: carregado (100%).", APP_NAME)
+                icon.notify(f"{dev.name}: carregado.", APP_NAME)
         except Exception:
             log.debug("notificação não enviada", exc_info=True)

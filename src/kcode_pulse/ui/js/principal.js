@@ -78,7 +78,7 @@ $("#set-ui_theme").addEventListener("change", (e) => {
 });
 for (const key of ["theme", "badge_corner", "hotkey"]) $(`#set-${key}`).addEventListener("change", (e) => call("set_setting", key, e.target.value));
 $("#btn-quit").addEventListener("click", () => call("quit"));
-for (const key of ["notify_low", "notify_full", "auto_pawnio", "check_updates", "always_admin", "show_ring", "show_number"]) $(`#set-${key}`).addEventListener("change", (e) => call("set_setting", key, e.target.checked));
+for (const key of ["notify_low", "notify_full", "auto_pawnio", "check_updates", "always_admin", "show_ring", "show_number", "round_full"]) $(`#set-${key}`).addEventListener("change", (e) => call("set_setting", key, e.target.checked));
 $("#set-low_threshold").addEventListener("input", (e) => ($("#out-low").textContent = `${e.target.value}%`));
 $("#set-low_threshold").addEventListener("change", (e) => call("set_setting", "low_threshold", Number(e.target.value)));
 $("#startup").addEventListener("change", (e) => call("set_startup", e.target.checked));
@@ -96,3 +96,19 @@ function start() {
 }
 if (window.pywebview && window.pywebview.api) start();
 else window.addEventListener("pywebviewready", start);
+
+// nome e tipo dos periféricos (Configurações → Seus periféricos)
+document.addEventListener("keydown", (e) => {
+  const input = e.target.closest?.(".gname-in");
+  if (!input) return;
+  if (e.key === "Enter") input.blur();
+  if (e.key === "Escape") { input.value = input.dataset.saved ?? input.defaultValue; input.blur(); }
+});
+document.addEventListener("focusout", (e) => {
+  const input = e.target.closest?.(".gname-in");
+  if (input) saveName(input);
+});
+document.addEventListener("change", (e) => {
+  const sel = e.target.closest?.("[data-kind-dev]");
+  if (sel) call("set_kind", sel.dataset.kindDev, sel.value);
+});
